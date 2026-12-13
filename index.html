@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>筋トレログ</title>
+<meta name="claude:search" content="筋トレの記録アプリ。種目・重量・回数を記録し、休憩タイマー、種目から自動判定した自己ベスト（推定1RM）の棒グラフと重量の伸びの折れ線グラフ、40種類以上のバッジ集め、たまごから生まれるなかまの図鑑集めと24種類のドット絵の相棒の育成・進化、好物探し、キャラごとに違う口調のひと言、おやつ、寝顔、日替わりクエストをタブで切り替えて見られる。週の目標日数、レベルとXP、連続週数、バッジ、やる気ゼロの日用の最低メニューなどゲーム要素つき。全画面がドット絵風（ドット絵フォント、絵文字もドット化、全キャラ見本つき）。シンプルなワークアウトトラッカー。">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f6f3;--card:#fff;--tx:#1d1d1b;--sub:#77756e;--ac:#e8590c;--bd:#e4e2dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#222220;--tx:#f0efe9;--sub:#9a988f;--ac:#ff8a4c;--bd:#37362f}}
+:root[data-theme="dark"]{--bg:#161615;--card:#222220;--tx:#f0efe9;--sub:#9a988f;--ac:#ff8a4c;--bd:#37362f}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Hiragino Sans",sans-serif;padding:16px 16px 90px;max-width:520px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{font-size:12px;color:var(--sub);display:block;margin-bottom:4px}
+input,select{width:100%;font-size:18px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:8px}.row>div{flex:1}
+button{font-size:16px;border:0;border-radius:10px;padding:12px;background:var(--ac);color:#fff;font-weight:600;width:100%;margin-top:10px}
+button.g{background:var(--bd);color:var(--tx);margin-top:0}
+button.g.on{background:var(--ac);color:#fff}
+.best{font-size:13px;color:var(--sub);margin-top:8px}
+.timer{font-size:40px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;margin-top:8px}.chips button{margin:0;padding:8px;font-size:14px}
+.set{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.set:last-child{border:0}
+.set span:last-child{color:var(--sub)}
+.x{background:none;color:var(--sub);width:auto;padding:0 6px;margin:0;font-size:18px}
+h2{font-size:14px;margin:0 0 6px;color:var(--sub)}
+.pbar{height:14px;background:var(--bg);border-radius:6px;overflow:hidden}.pbar div{height:100%;background:var(--ac);border-radius:6px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90%;white-space:pre-line}.toast.on{opacity:1}
+button.sm{width:auto;margin:0;padding:6px 12px;font-size:14px}button:disabled{opacity:.35}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.bossimg{animation:bob 1.6s ease-in-out infinite}
+.page{display:none}.page.on{display:block}
+.bar{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:15px}
+.bar b{width:52px;font-weight:600}
+.bar .tr{flex:1;height:22px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar .fl{height:100%;background:var(--ac);border-radius:6px;min-width:0}
+.bar i{width:28px;text-align:right;font-style:normal;color:var(--sub)}
+.prog{height:12px;background:var(--bg);border-radius:8px;overflow:hidden;margin:8px 0}.prog div{height:100%;background:var(--ac);transition:width .4s}
+.big{font-size:28px;font-weight:700}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:11px}
+.badges div{padding:8px 2px;border-radius:10px;background:var(--bg)}.badges .lock{opacity:.3;filter:grayscale(1)}.badges span{display:block;font-size:26px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;color:var(--sub);margin:0;border-radius:0;padding:12px 4px;font-size:13px;font-weight:600}
+nav button.on{color:var(--ac)}
+nav button span{display:block;font-size:20px}
+
+/* ===== pixel theme ===== */
+:root{--bg:#efe8d0;--card:#fffaf0;--tx:#2b2b3a;--sub:#6b6757;--px:#2b2b3a;--sh:#2b2b3a;--ln:#c9c3ad;--ac:#d9480f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b2a;--card:#2a2a40;--tx:#f0efe9;--sub:#a5a3b8;--px:#e8e8ff;--sh:#000;--ln:#4a4a66;--ac:#ff8a4c}}
+:root[data-theme="dark"]{--bg:#1b1b2a;--card:#2a2a40;--tx:#f0efe9;--sub:#a5a3b8;--px:#e8e8ff;--sh:#000;--ln:#4a4a66;--ac:#ff8a4c}
+*{border-radius:0!important}
+body{font-family:"DotGothic16","Hiragino Sans","Yu Gothic",monospace;-webkit-font-smoothing:none}
+input,select,button{font-family:inherit}
+h1{text-shadow:2px 2px 0 var(--ac);letter-spacing:1px}
+.card{border:3px solid var(--px);box-shadow:4px 4px 0 var(--sh)}
+input,select{border:3px solid var(--px)}
+button{border:3px solid var(--px);box-shadow:0 4px 0 var(--sh)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+button.g{background:var(--card);color:var(--tx)}button.g.on{background:var(--ac);color:#fff}
+button:disabled{box-shadow:0 4px 0 var(--ln)}
+.x{border:0!important;box-shadow:none!important}
+nav{border-top:3px solid var(--px)}nav button{border:0;box-shadow:none}nav button.on{background:var(--bg)}
+.set{border-bottom:2px dashed var(--ln)}
+.prog,.pbar{border:2px solid var(--px);background:var(--card)}
+.prog div,.pbar div{background:repeating-linear-gradient(90deg,var(--ac) 0 8px,transparent 8px 10px)}
+.badges div{border:2px solid var(--px)}
+.toast{border:3px solid var(--px);box-shadow:3px 3px 0 var(--sh)}
+img.px{image-rendering:pixelated}
+</style>
+</head>
+<body>
+<h1>💪 筋トレログ</h1>
+<div class="toast" id="toast"></div>
+
+<div class="page on" id="p1">
+  <div class="card">
+    <div class="row" style="align-items:center">
+      <div><h2>今週の目標</h2><div class="big" id="wk">0/3日</div></div>
+      <div style="flex:0 0 100px"><label>目標（日/週）</label><select id="goal"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+    </div>
+    <div class="prog"><div id="wkbar" style="width:0"></div></div>
+    <div id="lv" style="font-size:16px;font-weight:600"></div>
+    <div class="prog"><div id="xpbar" style="width:0"></div></div>
+  </div>
+  <div class="card">
+    <h2>やる気ゼロの日は、これだけでOK</h2>
+    <div class="chips" id="mini">
+      <button class="g" data-e="腕立て伏せ" data-m="胸">腕立て10回</button>
+      <button class="g" data-e="スクワット" data-m="脚">スクワット10回</button>
+      <button class="g" data-e="腹筋" data-m="腹">腹筋10回</button>
+    </div>
+    <div class="best" id="minimsg">押せば今日は1日にカウントされます</div>
+  </div>
+  <div class="card">
+    <label>種目</label>
+    <input id="ex" list="exl" placeholder="例：ベンチプレス">
+    <datalist id="exl"></datalist>
+    <label style="margin-top:10px">鍛える部位（自動判定・変更可）</label>
+    <select id="part"><option>胸</option><option>背中</option><option>脚</option><option>肩</option><option>腕</option><option>腹</option><option>その他</option></select>
+    <div class="row" style="margin-top:10px">
+      <div><label>重量 (kg)</label><input id="w" type="number" inputmode="decimal" step="0.5"></div>
+      <div><label>回数</label><input id="r" type="number" inputmode="numeric"></div>
+    </div>
+    <button id="add">セットを記録</button>
+    <div class="best" id="best"></div>
+  </div>
+  <div class="card">
+    <h2>休憩タイマー</h2>
+    <div class="timer" id="t">0:00</div>
+    <div class="chips">
+      <button class="g" data-s="60">60秒</button>
+      <button class="g" data-s="90">90秒</button>
+      <button class="g" data-s="120">2分</button>
+      <button class="g" data-s="180">3分</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="p2">
+  <div class="card"><h2>自己ベスト（推定1RM）</h2><div id="prs"></div></div>
+  <div class="card"><h2>重量の伸び</h2><select id="trsel"></select><div id="trend" style="margin-top:8px"></div></div>
+  <div class="card"><h2>直近のセット記録</h2><div id="today"></div></div>
+</div>
+
+<div class="page" id="p3">
+  <div class="card"><h2>バッジ <span id="bcnt"></span></h2><div class="badges" id="badges"></div></div>
+</div>
+
+<div class="page" id="pq">
+  <div class="card"><h2>相棒</h2><div id="pet"></div></div>
+  <div class="card"><h2>たまご</h2><div id="egg"></div></div>
+  <div class="card"><h2>今日のクエスト</h2><div id="qs"></div><div class="best">3つ全部クリアするとバッジがもらえます</div></div>
+</div>
+
+<div class="page" id="pd">
+  <div class="card" id="gal" style="display:none"></div>
+  <div class="card"><h2>なかま図鑑 <span id="dcnt"></span></h2><div class="badges" id="dex"></div><div class="best">持っているなかまをタップすると相棒にできます</div>
+  <button class="g" id="galbtn" style="margin-top:10px">全キャラ見本を見る</button></div>
+</div>
+
+<nav>
+  <button class="on" data-p="p1"><span>✏️</span>記録</button>
+  <button data-p="p2"><span>📈</span>ベスト</button>
+  <button data-p="pq"><span>🐾</span>ペット</button>
+  <button data-p="pd"><span>📖</span>図鑑</button>
+  <button data-p="p3"><span>🎖️</span>バッジ</button>
+</nav>
+
+<script>
+var KEY="workout-log-v1", log=[], days=7;
+try{log=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){log=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}}
+function day(d){var x=new Date(d);return x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate()}
+function e1rm(w,r){return r===1?w:w*(1+r/30)}
+function $(i){return document.getElementById(i)}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+var MGS=['胸','背中','脚','肩','腕','腹','その他'];
+var MAP=[['胸',['ベンチ','チェスト','フライ','プッシュアップ','腕立て','ディップ']],['背中',['デッド','ラット','懸垂','チンニング','ロウ','プルダウン','背']],['腹',['クランチ','腹筋','プランク','レッグレイズ','アブ']],['脚',['スクワット','レッグ','ランジ','カーフ','ヒップ']],['肩',['ショルダー','サイドレイズ','フロントレイズ','リアレイズ','ミリタリー','アーノルド']],['腕',['カール','アーム','トライセプス','フレンチ','キックバック']]];
+function guess(n){
+  for(var i=log.length-1;i>=0;i--)if(log[i].ex===n&&log[i].mg)return log[i].mg;
+  for(var a=0;a<MAP.length;a++)for(var b=0;b<MAP[a][1].length;b++)if(n.indexOf(MAP[a][1][b])>=0)return MAP[a][0];
+  return 'その他';
+}
+
+function render(){
+  var names=[];log.forEach(function(s){if(names.indexOf(s.ex)<0)names.push(s.ex)});
+  $("exl").innerHTML=names.map(function(n){return "<option value=\""+esc(n)+"\">"}).join("");
+  var h="",c=0;
+  for(var i=log.length-1;i>=0&&c<15;i--,c++){var q=log[i],d=new Date(q.t);
+    h+="<div class=\"set\"><span>"+(d.getMonth()+1)+"/"+d.getDate()+" "+esc(q.ex)+"</span><span>"+q.w+"kg × "+q.r+"<button class=\"x\" onclick=\"del("+i+")\">×</button></span></div>"}
+  $("today").innerHTML=h||"<div class=\"best\">まだ記録がありません</div>";
+  var pr={};
+  log.forEach(function(q){var v=e1rm(q.w,q.r);if(v>0&&(!pr[q.ex]||v>pr[q.ex].v))pr[q.ex]={v:v,w:q.w,r:q.r}});
+  var ks=Object.keys(pr).sort(function(a,b){return pr[b].v-pr[a].v}),mx=ks.length?pr[ks[0]].v:1,p="";
+  ks.forEach(function(k){var o=pr[k];
+    p+="<div style=\"margin:12px 0\"><div class=\"set\" style=\"border:0;padding:0 0 4px\"><span>"+esc(k)+"</span><span>"+o.w+"kg × "+o.r+"（推定"+o.v.toFixed(1)+"kg）</span></div><div class=\"pbar\"><div style=\"width:"+(o.v/mx*100)+"%\"></div></div></div>"});
+  $("prs").innerHTML=p||"<div class=\"best\">重量つきで記録するとここにグラフが出ます</div>";
+  var sel=$("trsel"),keep=sel.value;sel.textContent="";
+  ks.forEach(function(k){var op=document.createElement("option");op.textContent=k;op.value=k;sel.appendChild(op)});
+  if(keep&&pr[keep])sel.value=keep;
+  drawTrend();
+  gamify();
+  pixelize(document.body);
+}
+function drawTrend(){
+  var ex=$("trsel").value,box=$("trend"),m={};
+  log.forEach(function(q){if(q.ex===ex&&q.w>0){var k=new Date(q.t);k.setHours(0,0,0,0);k=k.getTime();var v=e1rm(q.w,q.r);if(!m[k]||v>m[k])m[k]=v}});
+  var ks=Object.keys(m).map(Number).sort(function(a,b){return a-b});
+  if(!ks.length){box.textContent="重量つきで記録するとここに出ます";return}
+  var vs=ks.map(function(k){return m[k]}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
+  if(mx===mn){mx+=1;mn-=1}
+  var W=320,H=150,pl=34,pr=10,pt=10,pb=24;
+  function X(i){return ks.length===1?W/2:pl+(W-pl-pr)*i/(ks.length-1)}
+  function Y(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn))}
+  var pts=vs.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1)}).join(" ");
+  var d0=new Date(ks[0]),d1=new Date(ks[ks.length-1]),T="font-size:10px;fill:var(--sub)";
+  box.innerHTML="<svg viewBox=\"0 0 "+W+" "+H+"\" width=\"100%\" shape-rendering=\"crispEdges\"><polyline points=\""+pts+"\" fill=\"none\" stroke-width=\"3\" stroke-linejoin=\"miter\" style=\"stroke:var(--ac)\"/>"
+   +vs.map(function(v,i){return "<rect x=\""+(X(i)-3.5).toFixed(1)+"\" y=\""+(Y(v)-3.5).toFixed(1)+"\" width=\"7\" height=\"7\" style=\"fill:var(--ac);stroke:var(--px);stroke-width:1.5\"/>"}).join("")
+   +"<text x=\"2\" y=\""+(pt+4)+"\" style=\""+T+"\">"+Math.round(mx)+"</text><text x=\"2\" y=\""+(H-pb)+"\" style=\""+T+"\">"+Math.round(mn)+"</text>"
+   +"<text x=\""+pl+"\" y=\""+(H-6)+"\" style=\""+T+"\">"+(d0.getMonth()+1)+"/"+d0.getDate()+"</text>"
+   +"<text x=\""+(W-pr)+"\" y=\""+(H-6)+"\" text-anchor=\"end\" style=\""+T+"\">"+(d1.getMonth()+1)+"/"+d1.getDate()+"</text></svg>"
+   +(ks.length<2?"<div class=\"best\">2日以上記録すると線がつながります</div>":"");
+}
+$("trsel").onchange=drawTrend;
+var goalv=3;try{goalv=+localStorage.getItem("workout-goal")||3}catch(e){}
+function weekStart(t){var d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()}
+var TTL=["もやし","ビギナー","見習い","常連","アスリート","ストロングマン","鉄人","ゴリラ","ドラゴン","伝説"];
+function dseed(t){var d=new Date(t);return d.getFullYear()*372+d.getMonth()*31+d.getDate()}
+function questsFor(seed){
+  var P=['胸','背中','脚','肩','腕','腹'][seed%6];
+  var C=[["合計6セットやる",function(S){return S.length>=6}],["2種目やる",function(S){var e={};S.forEach(function(q){e[q.ex]=1});return Object.keys(e).length>=2}],["自己ベストを更新する",function(S){return S.some(function(q){return q.pr})}],["総重量1000kgを達成",function(S){return S.reduce(function(a,q){return a+q.w*q.r},0)>=1000}]][seed%4];
+  return [{n:"今日1セットやる",xp:20,test:function(S){return S.length>=1}},{n:P+"を3セットやる",xp:40,test:function(S){return S.filter(function(q){return (q.mg||guess(q.ex))===P}).length>=3}},{n:C[0],xp:60,test:C[1]}];
+}
+function gameStats(){
+  var byDay={},k;
+  log.forEach(function(q){var d=dseed(q.t);(byDay[d]=byDay[d]||[]).push(q)});
+  var qxp=0,qdone=0,allDay=false;
+  for(k in byDay){var c=0;questsFor(+k).forEach(function(x){if(x.test(byDay[k])){qxp+=x.xp;qdone++;c++}});if(c===3)allDay=true}
+  var tk=dseed(Date.now());
+  return {qxp:qxp,qdone:qdone,allDay:allDay,tk:tk,today:questsFor(tk).map(function(x){return {n:x.n,xp:x.xp,done:x.test(byDay[tk]||[])}})};
+}
+var ATK="",PARTS6=['胸','背中','脚','肩','腕','腹'],ES=[10,15,20],RT=[2,3,5];
+var SPECIES=[
+ ["胸",0,[["🐣","ピヨ"],["🐥","ヒヨコング"],["🦅","タカマッチョ"]]],["胸",1,[["🐢","コガメ"],["🐊","ワニボー"],["🦖","ダイノス"]]],
+ ["背中",0,[["🐿️","リスタ"],["🦫","ビーバン"],["🐻","クマゴリ"]]],["背中",1,[["🦎","トカゲル"],["🐍","ヘビロス"],["🐉","リュウジン"]]],
+ ["脚",0,[["🐰","ウサピョン"],["🐇","ジャンプー"],["🦌","シカダッシュ"]]],["脚",1,[["🦓","シマウマル"],["🐎","ハヤテ"],["🦄","ユニホーン"]]],
+ ["肩",0,[["🐧","ペンタ"],["🦆","カモメン"],["🦢","スワノン"]]],["肩",1,[["🐙","タコリン"],["🦑","イカロス"],["🦈","サメゴン"]]],
+ ["腕",0,[["🐒","サルモ"],["🦧","オランゲ"],["🦍","ゴリマッチョ"]]],["腕",1,[["🦀","カニパン"],["🦞","ロブスト"],["🦂","サソリオン"]]],
+ ["腹",0,[["🐷","ブタマル"],["🐗","イノシシン"],["🦏","サイクロ"]]],["腹",1,[["🐡","フグタ"],["🐠","サカナイト"],["🐋","クジライ"]]],
+ ["胸",0,[["🐓","トサカン"],["🦃","シチメン"],["🦚","クジャッキー"]]],["胸",1,[["🦭","アザラン"],["🐘","ゾウゾウ"],["🦣","マンモッス"]]],
+ ["背中",0,[["🦇","コウモリン"],["🦉","ホウホウ"],["🦜","オウムジ"]]],["背中",1,[["🐛","イモムー"],["🐝","ハチミツ"],["🦋","チョウリン"]]],
+ ["脚",0,[["🐶","ワンコロ"],["🐕","イヌダッシュ"],["🐺","ウルフォン"]]],["脚",1,[["🐆","ヒョウマル"],["🐅","トラジロウ"],["🦁","ライオネル"]]],
+ ["肩",0,[["🐦","チュンタ"],["🕊️","ハトポ"],["🦩","フラミン"]]],["肩",1,[["🐟","ウオタ"],["🐬","イルカン"],["🐳","クジラス"]]],
+ ["腕",0,[["🐱","ネコタ"],["🐈","ミケゴロ"],["🐯","トラキング"]]],["腕",1,[["🦥","ナマケル"],["🐨","コアラン"],["🐼","パンダゴン"]]],
+ ["腹",0,[["🐮","ウシモー"],["🐂","ブルタ"],["🐃","バッファロー"]]],["腹",1,[["🐹","ハムタ"],["🦦","カワウソン"],["🦛","カバゴン"]]]];
+// 口調：[できた日, まだの日, 朝, 寝言]
+var VOICE=[
+ ["きょうもがんばったぴよ！ぼく うれしいぴよ！","まだうごいてないぴよ…むねをはりたいぴよ！","おはようぴよ！あさトレしようぴよ〜","ぴよ…ぴよ…zzz"],
+ ["ふぅ…よくやったね〜。ゆっくりでも、すすめばいいのさ〜","きょうは…まだかな〜。ゆっくりでいいよ、ゆっくりで〜","ふぁ〜…おはよ〜。ゆっくりいこ〜","こうらの なかで…zzz"],
+ ["やった！やったね！ドングリよりうれしい！","ねえねえ、まだ？まだ？ちょっとだけでもやろうよ！","おはよー！朝ごはんまえに一セットいこっ！","ほっぺに ドングリ…zzz"],
+ ["…まあ、悪くないな。見直してやる","…サボりか。別に心配してるわけじゃないぞ","…起きたか。ほら、行くぞ","…ぐぅ（寝てない）…zzz"],
+ ["ぴょん！すごいぴょん！ジャンプしたい気分ぴょん！","まだぴょん？ちょっとだけ動くぴょん！","おはようぴょん！朝は元気ぴょん！","にんじん…ぴょん…zzz"],
+ ["お見事です。美しいフォームでしたよ","本日の鍛錬はまだのようですね。お待ちしております","おはようございます。素敵な朝ですね","縞々の夢を…zzz"],
+ ["やったペン！ごほうびにお魚たべたいペン！","ひんやり待ってるペン。うごいてほしいペン〜","おはペン！朝の氷の上はきもちいいペン","ペン…ペン…zzz"],
+ ["ええやん！ええやん！めっちゃ頑張ったやん！","まだやってへんの？ちょっとだけでもやろ〜や","おはようさん！朝トレ行こか！","うにゃ…たこ焼き…zzz"],
+ ["ウッキー！かっけぇ！オレもやりてぇ！","ウキ？まだなのか？サボりはダメだぜ！","ウキッ！朝だぜ朝！筋肉が呼んでるぜ！","バナナ…ウキ…zzz"],
+ ["カニ〜！いいハサミっぷりだったカニ！","まだカニ？横歩きでもいいから動くカニ！","おはカニ！朝から元気いっぱいカニ","ぶくぶく…カニ…zzz"],
+ ["おつかれブヒ！ごはん食べていいブヒ？","うごく前に腹ごしらえ…いや、まず運動ブヒ！","おはブヒ！朝ごはんのために動くブヒ！","ごちそう…ブヒ…zzz"],
+ ["ふ、ふん！ちょっとは認めてあげるんだから！","べつに待ってないし！…でも、ちょっとさみしい","お、おはよう…べつにうれしくないし","ぷくぅ…zzz"],
+ ["コケコッコー！最高のトレだったぞ！","コケッ！？まだなのか！？立ち上がれ！","コケコッコー！朝だ朝だ！鍛えるぞ！","コケ…zzz"],
+ ["わ〜い、すごいすごい〜。ぱちぱち〜","ごろごろしてたら…つい。いっしょに動こ〜？","ふわぁ〜…おはよぉ…","ごろん…zzz"],
+ ["ふふ…やるじゃない。見る価値あったわ","まだ？…夜になる前に動いておきなさいよ","…朝は苦手。でも、あなたのためなら","逆さまで…すやぁ…"],
+ ["ぼ、ぼく…ちょっとだけ成長した気がします","あ、あの…今日は…無理しなくていいですけど…","お、おはようございます…","さなぎの夢…zzz"],
+ ["わん！ご主人さますごい！！しっぽ止まらない！！","わん？さんぽ…じゃなくて筋トレ行こ！？","わんわん！朝だ朝だ！！","くぅん…zzz"],
+ ["当然だな。俺の相棒なら当たり前だ","ふん、まだ動かねえのか。腕が鈍るぜ？","フッ…いい朝だ。走るぞ","…グルル…zzz"],
+ ["チュンチュン！みんなに自慢しちゃお！","チュン…まだ〜？待ちくたびれちゃった〜","チュンチュン♪朝だよ朝だよ〜！","ちゅん…zzz"],
+ ["いいじゃん。ナイスファイト！","今日はお休み？ま、明日がんばろっか","おは！今日もイキよくいこ！","すぅ…ぶくぶく…zzz"],
+ ["にゃ。ま、よくやったにゃ。撫でてもいいにゃ","にゃーん…気が向いたらでいいにゃ。…今がその時かもにゃ","にゃふ…おはよ。ごはん…じゃなくて筋トレにゃ","ごろごろ…にゃ…zzz"],
+ ["がんばったね〜…ぼくも…ちょっとだけ…うごいた…","ぼくは…うごかないけど…きみは…うごいて…ね〜","あさ…？ もうちょっと…ねる…","…zzz…（ずっと寝ている）"],
+ ["モォ〜！えらいわねぇ。たくさん食べて大きくなるのよ","あらあら、まだなの〜？無理せず、少しだけでもね〜","モォ〜おはよう。朝ごはんはちゃんと食べた〜？","モォ…zzz"],
+ ["ほっぺパンパン！うれしさもパンパンだよ！","ねぇねぇ〜まだ回し車まわしてないよ〜？","おはよ！ひまわりのタネ食べて頑張ろっ","もぐもぐ…zzz"]];
+function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var FAVSEEN=jget("workout-favseen",{}),TREAT_USED=jget("workout-treat",0),PXP=jget("workout-pxp",{}),PARTNER=jget("workout-partner",-1);
+function plv(i){return Math.floor((PXP[i]||0)/100)+1}
+function pstage(i){var l=plv(i);return l>=10?2:l>=4?1:0}
+function pform(i){return SPECIES[i][2][pstage(i)]}
+function petStats(){
+  var eggs=[],i=0,pg=0,cnt={};
+  log.forEach(function(q){pg++;var m=q.mg||guess(q.ex);cnt[m]=(cnt[m]||0)+1;
+    if(pg>=ES[i%3]){var best=null,bc=0;PARTS6.forEach(function(p){if((cnt[p]||0)>bc){bc=cnt[p];best=p}});if(!best)best=PARTS6[i%6];
+      eggs.push(PARTS6.indexOf(best)*2+(((i*37+11)%10)<RT[i%3]?1:0)+(((i*53+7)%10)<4?12:0));i++;pg=0;cnt={}}});
+  var owned={},sp=0,rare=0,ms=0;
+  eggs.forEach(function(e){if(!owned[e]){owned[e]=0;sp++}owned[e]++;if(SPECIES[e][1])rare++});
+  Object.keys(owned).forEach(function(e){ms=Math.max(ms,pstage(+e))});
+  return {eggs:eggs,owned:owned,hatched:eggs.length,species:sp,rare:rare,maxStage:ms,pg:pg,need:ES[i%3]};
+}
+function curPartner(PS){PS=PS||petStats();if(PARTNER>=0&&PS.owned[PARTNER])return PARTNER;return PS.eggs.length?PS.eggs[0]:-1}
+function partnerIcon(){var P=curPartner();return P<0?eggSprite(15,28):sprite(P,pstage(P),28)}
+function setPartner(i){PARTNER=i;jset("workout-partner",i);render()}
+function feed(q){
+  var P=curPartner();if(P<0)return "🥚 たまごがあたたまった！";
+  var g=5+Math.min(10,Math.round(q.w*q.r/200));if(q.pr)g+=5;
+  var fav=SPECIES[P][0]===(q.mg||guess(q.ex));if(fav)g*=2;
+  var st0=pstage(P),lv0=plv(P);PXP[P]=(PXP[P]||0)+g;jset("workout-pxp",PXP);
+  var f=pform(P);return f[1]+" +"+g+"XP"+(fav?"（得意部位！）":"")+(pstage(P)>st0?" ✨進化！":plv(P)>lv0?" Lv."+plv(P)+"！":"");
+}
+function toast(m){var t=$("toast");t.textContent=m;pixelize(t);t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},3800)}
+var EMO=/(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)/gu,EMOT=/\p{Extended_Pictographic}/u,PXC={};
+function pixImg(e){
+  if(PXC[e]!==undefined)return PXC[e];
+  var url=null;
+  try{var c=document.createElement("canvas");c.width=c.height=16;var x=c.getContext("2d");
+    if(x){x.font="14px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(e,8,9);
+      var d=x.getImageData(0,0,16,16),a=d.data,o=new Uint8ClampedArray(a),i,j,n=0,al=[];
+      for(i=0;i<256;i++){var on=a[i*4+3]>=110;al.push(on);if(on){n++;for(j=0;j<3;j++)o[i*4+j]=Math.min(255,Math.round(a[i*4+j]/85)*85);o[i*4+3]=255}else o[i*4+3]=0}
+      if(n>3){for(i=0;i<256;i++)if(!al[i]){var X=i%16,Y=(i-X)/16;if((X>0&&al[i-1])||(X<15&&al[i+1])||(Y>0&&al[i-16])||(Y<15&&al[i+16])){o[i*4]=43;o[i*4+1]=43;o[i*4+2]=58;o[i*4+3]=255}}
+        d.data.set(o);x.putImageData(d,0,0);url=c.toDataURL()}}}catch(err){}
+  PXC[e]=url;return url;
+}
+function pixelize(root){
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
+  while((n=w.nextNode())){var p=n.parentNode;if(p&&!/^(SCRIPT|STYLE|OPTION|TEXTAREA|TITLE)$/.test(p.nodeName)&&EMOT.test(n.nodeValue))list.push(n)}
+  list.forEach(function(n){
+    var t=n.nodeValue,fr=document.createDocumentFragment(),last=0,m,ch=false;EMO.lastIndex=0;
+    while((m=EMO.exec(t))){var u=pixImg(m[0]);if(!u)continue;
+      if(m.index>last)fr.appendChild(document.createTextNode(t.slice(last,m.index)));
+      var im=new Image();im.src=u;im.className="px";im.alt=m[0];im.style.cssText="width:1.15em;height:1.15em;vertical-align:-0.2em;image-rendering:pixelated";fr.appendChild(im);last=m.index+m[0].length;ch=true}
+    if(!ch)return;if(last<t.length)fr.appendChild(document.createTextNode(t.slice(last)));n.parentNode.replaceChild(fr,n)});
+}
+function renderGallery(){
+  $("gal").innerHTML="<h2>全キャラ見本（"+SPECIES.length+"種類×3段階）</h2><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\">"+SPECIES.map(function(sp,i){var n=sp[2];
+    return "<div style=\"border:2px solid var(--px);padding:6px;text-align:center;font-size:11px\">"+[0,1,2].map(function(t){return sprite(i,t,34)}).join("")+"<div>"+n[0][1]+"→"+n[1][1]+"→"+n[2][1]+"</div><div>"+sp[0]+(sp[1]?"・レア":"")+"</div></div>"}).join("")+"</div>";
+}
+$("galbtn").onclick=function(){var g=$("gal"),o=g.style.display==="none";if(o)renderGallery();g.style.display=o?"block":"none";this.textContent=o?"全キャラ見本を閉じる":"全キャラ見本を見る";window.scrollTo(0,0)};
+var OUT="#2b2b3a";
+// [主色, おなか, アクセント, 耳, 顔, 模様, 翼]
+var SPR=[["#ffd93d","#fff2a8","#ff9f1c","0","k","0","1"],["#5fbf6e","#d9f2c4","#8b5a2b","0","0","D","0"],["#c98a4b","#f6e3c4","#6b4423","r","n","0","0"],["#4cc9a6","#d8fff0","#ff7b7b","m","0","0","0"],
+["#f2f2f2","#ffd6e0","#ff9bb3","l","n","0","0"],["#f5f5f5","#ffffff","#333344","r","n","S","0"],["#3b4a6b","#ffffff","#ffb347","0","k","0","1"],["#e0607e","#ffc2d1","#a63d5a","0","0","D","0"],
+["#a0643c","#f1c9a5","#6e4224","r","n","0","0"],["#e5533d","#ffb199","#a4301f","h","0","0","0"],["#ffa8b8","#ffd7de","#e5788d","p","n","0","0"],["#6ec6ff","#e8f7ff","#2c7fb8","f","0","D","0"],
+["#ffffff","#ffe8d6","#e63946","m","k","0","1"],["#a9b4c2","#e6ecf2","#5b6577","0","n","0","0"],["#6c4f9e","#c9b6ee","#ffd166","p","0","0","1"],["#9be564","#e5ffc9","#4f9d2d","0","0","S","0"],
+["#d9a066","#f6e0c0","#6b4423","p","n","0","0"],["#f4b942","#fff1cc","#8a5a00","r","n","D","0"],["#b08968","#f1e3d3","#ffb703","m","k","0","1"],["#4ea8de","#d7efff","#1f6fa5","f","0","0","0"],
+["#ff9e4f","#ffe7cf","#c4651a","p","n","S","0"],["#a78b6d","#e9dcc9","#5b4636","r","n","0","0"],["#fafafa","#ffd9c9","#2b2b3a","h","n","D","0"],["#f4c27a","#fff1dc","#e08f3a","r","n","0","0"]];
+function mk(px,fn,spark){
+  var g=[],x,y;for(y=0;y<16;y++){g.push([]);for(x=0;x<16;x++)g[y].push(null)}
+  function put(x,y,c){x=Math.round(x);y=Math.round(y);if(x>=0&&x<16&&y>=0&&y<16)g[y][x]=c}
+  function ell(cx,cy,rx,ry,c){for(var y=0;y<16;y++)for(var x=0;x<16;x++)if(Math.pow((x-cx)/rx,2)+Math.pow((y-cy)/ry,2)<=1)g[y][x]=c}
+  function rect(x,y,w,h,c){for(var a=0;a<h;a++)for(var b=0;b<w;b++)put(x+b,y+a,c)}
+  fn(g,put,ell,rect);
+  var h=g.map(function(r){return r.slice()});
+  for(y=0;y<16;y++)for(x=0;x<16;x++)if(!g[y][x]&&((y>0&&g[y-1][x])||(y<15&&g[y+1][x])||(x>0&&g[y][x-1])||(x<15&&g[y][x+1])))h[y][x]=OUT;
+  if(spark)[[1,1],[14,2],[2,14],[13,13],[0,8],[15,7]].forEach(function(q){if(!h[q[1]][q[0]])h[q[1]][q[0]]="#ffd93d"});
+  var r="";
+  for(y=0;y<16;y++){x=0;while(x<16){var c=h[y][x];if(!c){x++;continue}var e=x;while(e<16&&h[y][e]===c)e++;r+="<rect x=\""+x+"\" y=\""+y+"\" width=\""+(e-x)+"\" height=\"1\" fill=\""+c+"\"/>";x=e}}
+  return "<svg viewBox=\"0 0 16 16\" width=\""+px+"\" height=\""+px+"\" shape-rendering=\"crispEdges\" style=\"display:inline-block;vertical-align:middle\">"+r+"</svg>";
+}
+function sprite(P,st,px){
+  var S=SPR[P],c=S[0],bl=S[1],ac=S[2],ear=S[3],face=S[4],pat=S[5],wing=S[6];
+  return mk(px,function(g,put,ell,rect){
+    var hy,hr,hry,by=0,brx=0,bry=0;
+    if(st===0){hy=8.5;hr=5;hry=4.5}else if(st===1){hy=6.5;hr=4.5;hry=3.8;by=11.2;brx=3.8;bry=3.3}else{hy=6.5;hr=5.2;hry=4;by=11.3;brx=4.8;bry=3.6}
+    var top=Math.round(hy-hry),xl=Math.round(8.5-hr),xr=15-xl,hyr=Math.round(hy);
+    if(wing==="1"&&st>0){ell(7.5-brx-2,by-1,2,3,bl);ell(7.5+brx+2,by-1,2,3,bl)}
+    if(ear==="r"){rect(xl-1,top-1,2,2,c);rect(xr,top-1,2,2,c)}
+    if(ear==="p"){put(xl-1,top-1,c);rect(xl-1,top,2,1,c);put(xr+1,top-1,c);rect(xr,top,2,1,c)}
+    if(ear==="l"){rect(xl,top-3,2,3,c);rect(xr-1,top-3,2,3,c)}
+    if(ear==="h"){rect(xl,top-2,1,2,"#fff2c4");rect(xr,top-2,1,2,"#fff2c4")}
+    if(ear==="m"){rect(7,top-2,2,2,ac)}
+    if(ear==="f"){rect(7,top-2,2,2,ac);put(6,top-1,ac);put(9,top-1,ac)}
+    if(st>0)ell(7.5,by,brx,bry,c);
+    ell(7.5,hy,hr,hry,c);
+    if(st===0)ell(7.5,hy+2,hr-2,hry-2.2,bl);else ell(7.5,by+0.5,brx-1.5,bry-1.1,bl);
+    var fy=st===0?Math.round(hy+hry):Math.round(by+bry);rect(4,fy,2,1,ac);rect(10,fy,2,1,ac);
+    var y,x;
+    if(pat==="S")for(y=top;y<fy;y++)if((y-top)%3===1)for(x=0;x<16;x++)if(g[y][x]===c)g[y][x]=ac;
+    if(pat==="D"){var dy=st?by:hy+1;[[4,dy-1],[11,dy],[6,dy+1],[9,top+1]].forEach(function(q){if(g[Math.round(q[1])]&&g[Math.round(q[1])][q[0]]===c)put(q[0],q[1],ac)})}
+    if(face==="n"){ell(7.5,hy+2.3,2.2,1.4,bl);put(7,hyr+2,"#6b3a3a");put(8,hyr+2,"#6b3a3a")}
+    if(st===0){rect(4,hyr-1,2,2,"#1a1a22");rect(10,hyr-1,2,2,"#1a1a22");put(5,hyr-1,"#fff");put(10,hyr-1,"#fff")}
+    else{rect(5,hyr,1,2,"#1a1a22");rect(10,hyr,1,2,"#1a1a22")}
+    if(face==="k")rect(7,hyr+2,2,st===2?2:1,ac);
+    if(face==="0"){put(7,hyr+3,OUT);put(8,hyr+3,OUT)}
+    if(st>0&&ear!=="m"&&ear!=="f"){put(7,top+1,ac);put(8,top+1,ac)}
+  },st===2);
+}
+function eggSprite(need,px){
+  var C={10:["#fff3d6","#e8a33d"],15:["#cfe8ff","#6aa7ff"],20:["#e3d1ff","#a77bff"]}[need]||["#fff3d6","#e8a33d"];
+  return mk(px,function(g,put,ell,rect){ell(7.5,8,4.5,6,C[0]);[[6,5],[9,7],[5,9],[10,11],[7,12]].forEach(function(q){put(q[0],q[1],C[1])});put(5,4,"#fff");put(5,5,"#fff")});
+}
+var TREATS=[["🍎","りんご"],["🥜","ナッツ"],["🐟","おさかな"],["🥕","にんじん"],["🍖","おにく"],["🍪","クッキー"]];
+var FAV=[1,0,1,4,3,0,2,2,0,2,5,2,1,2,0,3,4,4,1,2,2,3,3,1];
+var VOICE2=[
+ ["ふっ…みごとだったぴよ。これがタカの風格ぴよ","まだぴよ？今日こそ空高く飛ぶぴよよ"],["ふふ…ゆっくり、でも確実に強くなったのう","急がずともよい。…じゃが、そろそろ動くかのう"],
+ ["ふむ、見事じゃ。山のようにどっしりしておるぞ","動かざること山の如し…とはいかんぞ。さあ動こう"],["見事だ、相棒。竜の血が騒ぐぞ","怠けるな。我が眷属にふさわしくあれ"],
+ ["ぴょーん！風になったみたいだったぴょん！","走り出したくてうずうずするぴょん！いくぴょん！"],["素晴らしい。まさに王道の走りでした","さあ、そろそろ参りましょう。草原が待っています"],
+ ["やったペン！白鳥みたいに優雅になったペン","氷の湖が呼んでるペン。さあ行くペン！"],["サメゴン、感動や…ええ筋トレやった！","はよ動かんと、ワイの牙が鈍ってまうで？"],
+ ["ウホッ！王者の筋肉、またひとつ増えたな！","どうした相棒？ゴリの名がすたるぜ！ウホッ！"],["カニ〜…これが最強のハサミだカニ！","ハサミは使わなきゃ錆びるカニ。いくカニ！"],
+ ["フフ…強くなったな。ご褒美は…肉だ","サイが走り出す前に準備運動しようぜ"],["…ふん。クジライだもの、当然でしょ。…ありがとう","いつまで待たせるのよ。…べ、べつに心配してないけど"],
+ ["見たか！孔雀の羽のように輝くトレだったな！","オレの羽が泣いてるぜ。さあ、立ち上がろう！"],["ここまで鍛えられるとは…誇りに思うのだ","マンモスは重いのだ。でも、動けば強いのだ"],
+ ["…ふふ。夜空を舞う者にふさわしい仕上がりね","オウムのように言ってあげる。「動け、動け」"],["わ、わたし…ちょうちょになれた…！ありがとう！","羽はあるけど、まだ飛べてないの。いっしょに…ね？"],
+ ["ウォーン！ご主人さま、群れのリーダーみたいだ！","わおーん！遠吠えするまえに走ろうよ！"],["獅子の風格…フン、お前のおかげだ。礼を言う","ライオネルの名が泣くぞ。立て、相棒"],
+ ["フラミンゴのポーズ、完璧だったでしょ！","片足立ちでも待てるけど…そろそろ動こ？"],["クジラス、大海原の気分だよ。最高だった！","潮が引いちゃうよ。今のうちに泳ごっ"],
+ ["どうだにゃ。トラキングの名にふさわしいにゃ","百獣の王でも、サボるのは許さないにゃ"],["パンダゴン…ついに…動いた…ぼく…えらい…？","でも…竹…あるから…うごかなくても…いいよね…？"],
+ ["バッファローの群れも負けるわねぇ。母さん鼻が高いわ","草原はいつでもあなたを待ってるわよぉ"],["カバゴンになってもほっぺはパンパンだよ！","大きくなっても回し車はまわすよ！いっしょに！"]];
+function say(P){
+  var h=new Date().getHours(),td=dseed(Date.now()),V=VOICE[P],st=pstage(P);
+  if(h<6||h>=22)return V[3];
+  var done=log.some(function(q){return dseed(q.t)===td}),t;
+  if(st===2)t=done?VOICE2[P][0]:VOICE2[P][1];else t=done?V[0]:(h<10?V[2]:V[1]);
+  return st===0?"（ちいさな声で）"+t:t;
+}
+function poke(){var P=curPartner();if(P<0)return;toast(pform(P)[1]+"「"+say(P)+"」")}
+function treatsLeft(){var PS=petStats(),G=gameStats();return G.qdone+(PS.hatched-PS.species)*3-TREAT_USED}
+function giveTreat(k){
+  var P=curPartner();if(P<0||treatsLeft()<=0)return;
+  TREAT_USED++;jset("workout-treat",TREAT_USED);
+  var fav=FAV[P]===k,g=fav?150:60,st0=pstage(P),lv0=plv(P);PXP[P]=(PXP[P]||0)+g;jset("workout-pxp",PXP);
+  if(fav){FAVSEEN[P]=1;jset("workout-favseen",FAVSEEN)}
+  var f=pform(P);ATK=TREATS[k][0]+" "+f[1]+(fav?"は大好物でもぐもぐ！ +150XP ❤":"がもぐもぐ… +60XP")+(pstage(P)>st0?" ✨進化！":plv(P)>lv0?" Lv."+plv(P)+"！":"");
+  render();
+}
+function renderGame(G){
+  $("qs").innerHTML=G.today.map(function(x){return "<div class=\"set\"><span>"+(x.done?"✅":"⬜")+" "+x.n+"</span><span>+"+x.xp+"XP</span></div>"}).join("");
+}
+function renderPets(PS,G){
+  var P=curPartner(PS),h,hr=new Date().getHours(),slp=hr<6||hr>=22,av=Math.max(0,G.qdone+(PS.hatched-PS.species)*3-TREAT_USED);
+  if(P<0)h="<div style=\"text-align:center\">"+eggSprite(15,96)+"</div><div class=\"best\" style=\"text-align:center\">まだ相棒がいません。トレーニングでたまごを孵そう</div>";
+  else{var f=pform(P),st=pstage(P),xp=PXP[P]||0;
+    h="<div class=\""+(slp?"":"bossimg")+"\" onclick=\"poke()\" style=\"text-align:center;cursor:pointer;"+(slp?"opacity:.55":"")+"\">"+sprite(P,st,120)+(slp?"<span style=\"font-size:28px\">💤</span>":"")+"</div><div style=\"text-align:center;font-weight:700\">"+f[1]+"</div>"
+     +"<div class=\"best\" style=\"text-align:center;color:var(--tx);font-size:14px\">「"+say(P)+"」</div>"
+     +"<div class=\"best\" style=\"text-align:center\">Lv."+plv(P)+" ・ 得意：<b>"+SPECIES[P][0]+"</b> ・ 好物："+(FAVSEEN[P]?TREATS[FAV[P]][0]+TREATS[FAV[P]][1]:"？")+"</div><div class=\"prog\"><div style=\"width:"+(xp%100)+"%\"></div></div><div class=\"best\">次の進化："+(st===0?"Lv.4":st===1?"Lv.10":"最終進化！")+"　得意部位のセットは育成ポイント2倍</div>"
+     +"<div style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px\">"+TREATS.map(function(t,k){return "<button class=\"g\" style=\"margin:0;padding:8px 4px;font-size:14px\" onclick=\"giveTreat("+k+")\""+(av>0?"":" disabled")+">"+t[0]+" "+t[1]+"</button>"}).join("")+"</div>"
+     +"<div class=\"best\">おやつ残り"+av+"個。普通は+60XP、好物は+150XP（いろいろあげて好物を探そう）</div>"}
+  $("pet").innerHTML=h;
+  var kind=PS.need===10?"ふつうのたまご":PS.need===15?"ちょっといいたまご":"大きなたまご（レアが出やすい）";
+  $("egg").innerHTML="<div style=\"display:flex;gap:10px;align-items:center\">"+eggSprite(PS.need,44)+"<div style=\"flex:1\"><div class=\"best\" style=\"margin:0;font-size:15px;color:var(--tx)\">"+kind+"：あと"+(PS.need-PS.pg)+"セットで孵化</div><div class=\"prog\"><div style=\"width:"+(PS.pg/PS.need*100)+"%\"></div></div></div></div><div class=\"best\">孵化するまでに一番多く鍛えた部位のなかまが生まれます</div>";
+  $("dcnt").textContent="（"+PS.species+"/"+SPECIES.length+"）";
+  $("dex").innerHTML=SPECIES.map(function(sp,i){var own=PS.owned[i];
+    return own?"<div onclick=\"setPartner("+i+")\"><span>"+sprite(i,pstage(i),44)+"</span>"+pform(i)[1]+(P===i?" ⭐":"")+(own>1?" ×"+own:"")+"</div>"
+      :"<div style=\"opacity:.5\"><span><span style=\"filter:brightness(0)\">"+sprite(i,2,44)+"</span></span>"+sp[0]+(sp[1]?"・レア":"")+"</div>"}).join("");
+}
+function gamify(){
+  var wd={},wm={},prs=0;
+  log.forEach(function(s){var k=weekStart(s.t);wd[k]=wd[k]||{};wd[k][day(s.t)]=1;wm[k]=wm[k]||{};wm[k][s.mg||guess(s.ex)]=1;if(s.pr)prs++});
+  function cntW(k){return Object.keys(wd[k]||{}).length}
+  var cur=weekStart(Date.now()),n=cntW(cur),totalDays=0,k;
+  for(k in wd)totalDays+=cntW(k);
+  $("goal").value=goalv;
+  $("wk").textContent=n+"/"+goalv+"日"+(n>=goalv?" 🎉":"");
+  $("wkbar").style.width=Math.min(100,n/goalv*100)+"%";
+  var w=n>=goalv?cur:weekStart(cur-864e5),st=0;
+  while(cntW(w)>=goalv){st++;w=weekStart(w-864e5)}
+  var keys=Object.keys(wd).map(Number).sort(function(a,b){return a-b}),run=0,best=0,prev=null,ach=0;
+  keys.forEach(function(k){if(cntW(k)>=goalv){ach++;run=(prev!==null&&weekStart(k-864e5)===prev)?run+1:1;best=Math.max(best,run);prev=k}else prev=null});
+  var full=false;for(k in wm){if(['胸','背中','脚','肩','腕','腹'].every(function(m){return wm[k][m]}))full=true}
+  var PS=petStats(),G=gameStats(),xp=log.length*10+totalDays*20+prs*30+G.qxp,lvl=Math.floor(xp/200)+1;
+  var ti=Math.min(9,Math.floor((lvl-1)/2));$("lv").innerHTML=partnerIcon()+" "+TTL[ti]+" Lv."+lvl+" ・ XP "+(xp%200)+"/200 ・ 🔥"+st+"週";
+  $("xpbar").style.width=(xp%200)/2+"%";
+  var vol=0,ex={},nex=0,pc={},mini=0,am=false,pm=false,N=log.length;
+  log.forEach(function(q){vol+=q.w*q.r;if(!ex[q.ex]){ex[q.ex]=1;nex++}var m=q.mg||guess(q.ex);pc[m]=(pc[m]||0)+1;if(q.mini)mini++;var hh=new Date(q.t).getHours();if(hh<8)am=true;if(hh>=21)pm=true});
+  function P(m){return (pc[m]||0)>=20}
+  var B=[["🌱","初記録",N>=1],["💪","10セット",N>=10],["🏋️","50セット",N>=50],["👑","100セット",N>=100],["🏆","300セット",N>=300],["🌋","1000セット",N>=1000],
+   ["📅","3日記録",totalDays>=3],["🗓️","10日記録",totalDays>=10],["📆","30日記録",totalDays>=30],["🎊","100日記録",totalDays>=100],
+   ["🎉","自己ベスト",prs>=1],["🚀","ベスト5回",prs>=5],["💎","ベスト20回",prs>=20],
+   ["✅","週目標達成",ach>=1],["🥉","5週達成",ach>=5],["🔥","3週連続",best>=3],["☄️","5週連続",best>=5],["🌟","10週連続",best>=10],
+   ["🧭","全部位制覇",full],["🎯","5種目",nex>=5],["📚","10種目",nex>=10],
+   ["⛰️","総重量1t",vol>=1000],["🚛","総重量10t",vol>=10000],["🏔️","総重量100t",vol>=100000],
+   ["⭐","レベル5",lvl>=5],["🌈","レベル10",lvl>=10],["🛟","最低メニュー",mini>=1],["🪫","最低メニュー5回",mini>=5],
+   ["📜","クエスト10回",G.qdone>=10],["🗡️","クエスト50回",G.qdone>=50],["🎁","クエスト全制覇",G.allDay],["💗","好物発見",Object.keys(FAVSEEN).length>=1],["💞","好物5種",Object.keys(FAVSEEN).length>=5],["🍖","初おやつ",TREAT_USED>=1],["🍗","おやつ10個",TREAT_USED>=10],["🧸","ダブり3回",PS.hatched-PS.species>=3],["🥚","初孵化",PS.hatched>=1],["🐾","5匹ゲット",PS.hatched>=5],["📖","図鑑6種",PS.species>=6],["📗","図鑑12種",PS.species>=12],["🏅","図鑑コンプ",PS.species>=SPECIES.length],["✨","レア入手",PS.rare>=1],["🌿","進化",PS.maxStage>=1],["🌳","最終進化",PS.maxStage>=2],["🌅","朝トレ",am],["🌙","夜トレ",pm],
+   ["🫁","胸マスター",P("胸")],["🦅","背中マスター",P("背中")],["🦵","脚マスター",P("脚")],["🥥","肩マスター",P("肩")],["🦾","腕マスター",P("腕")],["🍫","腹マスター",P("腹")]];
+  $("bcnt").textContent="（"+B.filter(function(b){return b[2]}).length+"/"+B.length+"）";
+  $("badges").innerHTML=B.map(function(b){return "<div class=\""+(b[2]?"":"lock")+"\"><span>"+b[0]+"</span>"+b[1]+"</div>"}).join("");
+  renderGame(G);renderPets(PS,G);
+  var seen=null;try{seen=JSON.parse(localStorage.getItem("workout-seen")||"null")}catch(e){}
+  var got=B.filter(function(b){return b[2]}).map(function(b){return b[1]}),qd=G.today.filter(function(x){return x.done}).length;
+  if(seen&&seen.b){var ms=ATK?[ATK]:[];
+    if(lvl>seen.l)ms.push("🎉 レベルアップ！ Lv."+lvl);
+    got.forEach(function(g){if(seen.b.indexOf(g)<0)ms.push("🎖️ 新バッジ「"+g+"」")});
+    var sp=String(seen.q).split(":"),base=+sp[0]===G.tk?+sp[1]:0;
+    if(qd>base)ms.push("✅ クエスト達成！");
+    if(PS.hatched>(seen.h||0)){var le=PS.eggs[PS.eggs.length-1],du=PS.eggs.slice(0,-1).indexOf(le)>=0;ms.push("🥚 "+SPECIES[le][2][0][1]+"が生まれた！"+(du?"（ダブり：おやつ+3）":"（新しい仲間！）"))}
+    if(ms.length)toast(ms.join("\n"));}
+  ATK="";try{localStorage.setItem("workout-seen",JSON.stringify({l:lvl,b:got,q:G.tk+":"+qd,h:PS.hatched}))}catch(e){}
+}
+$("goal").onchange=function(){goalv=+this.value;try{localStorage.setItem("workout-goal",goalv)}catch(e){}gamify()};
+document.querySelectorAll("#mini button").forEach(function(b){b.onclick=function(){
+  ATK=feed({ex:b.dataset.e,w:0,r:10,mg:b.dataset.m});log.push({ex:b.dataset.e,w:0,r:10,mg:b.dataset.m,mini:true,t:Date.now()});save();render();
+  $("minimsg").textContent="✅ 今日はこれでOK！1日にカウントしました";pixelize($("minimsg"))}});
+function del(i){log.splice(i,1);save();render()}
+function showBest(){
+  var n=$("ex").value.trim(),last=null;
+  for(var i=log.length-1;i>=0;i--)if(log[i].ex===n){last=log[i];break}
+  $("best").textContent=last?"前回："+last.w+"kg × "+last.r+"回":"";
+  if(last&&!$("w").value){$("w").value=last.w;$("r").value=last.r}
+  if(n)$("part").value=guess(n);
+}
+$("ex").addEventListener("change",showBest);
+
+var tm=null,left=0;
+function tick(){var m=Math.floor(left/60),s=left%60;$("t").textContent=m+":"+(s<10?"0":"")+s}
+function startTimer(sec){clearInterval(tm);left=sec;tick();tm=setInterval(function(){left--;tick();if(left<=0){clearInterval(tm);$("t").textContent="休憩終了！";try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}}},1000)}
+document.querySelectorAll(".chips button[data-s]").forEach(function(b){b.onclick=function(){startTimer(+b.dataset.s)}});
+document.querySelectorAll("#per button").forEach(function(b){b.onclick=function(){
+  days=+b.dataset.d;document.querySelectorAll("#per button").forEach(function(x){x.classList.toggle("on",x===b)});render()}});
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll("nav button").forEach(function(x){x.classList.toggle("on",x===b)});
+  document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("on",p.id===b.dataset.p)});
+  window.scrollTo(0,0)}});
+
+$("add").onclick=function(){
+  var ex=$("ex").value.trim(),w=parseFloat($("w").value),r=parseInt($("r").value,10);
+  if(!ex||isNaN(w)||isNaN(r)||r<1)return;
+  var old=0;log.forEach(function(s){if(s.ex===ex)old=Math.max(old,e1rm(s.w,s.r))});
+  var isPr=old>0&&e1rm(w,r)>old;ATK=feed({ex:ex,w:w,r:r,mg:$("part").value,pr:isPr});log.push({ex:ex,w:w,r:r,mg:$("part").value,pr:isPr,t:Date.now()});save();render();
+  $("best").textContent=e1rm(w,r)>old&&old>0?"🎉 自己ベスト更新！":"記録しました";pixelize($("best"));
+  startTimer(90);
+};
+render();
+</script>
+</body>
+</html>
