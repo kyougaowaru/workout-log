@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>筋トレログ</title>
-<meta name="claude:search" content="筋トレの記録アプリ。種目・重量・回数を記録し、休憩タイマー、種目から自動判定した自己ベスト（推定1RM）の棒グラフと重量の伸びの折れ線グラフ、40種類以上のバッジ集め、たまごから生まれるなかまの図鑑集めと24種類のドット絵の相棒の育成・進化、好物探し、キャラごとに違う口調のひと言、おやつ、寝顔、日替わりクエストをタブで切り替えて見られる。週の目標日数、レベルとXP、連続週数、バッジ、やる気ゼロの日用の最低メニューなどゲーム要素つき。全画面がドット絵風（ドット絵フォント、絵文字もドット化、全キャラ見本つき）。シンプルなワークアウトトラッカー。">
+<meta name="claude:search" content="日本語と英語（English）の表示切り替えつき。筋トレの記録アプリ。種目・重量・回数を記録し、休憩タイマー、種目から自動判定した自己ベスト（推定1RM）の棒グラフと重量の伸びの折れ線グラフ、40種類以上のバッジ集め、たまごから生まれるなかまの図鑑集めと36種類のドット絵の相棒（レア・スーパー・ウルトラ・レジェンド）の育成・進化、好物探し、キャラごとに違う口調のひと言、おやつ、寝顔、日替わりクエストをタブで切り替えて見られる。週の目標日数、レベルとXP、連続週数、バッジ、ゲーム要素つき。全画面がドット絵風（ドット絵フォント、絵文字もドット化）。休養日、今日のおすすめ、週間まとめ、季節イベント、ペットの部屋、前回と同じ入力、目標設定、ウォームアップとプレートの計算、記録の編集、カラーテーマ切り替え、カレンダー、部位バランス、体重記録、メニュー、バックアップつき。シンプルなワークアウトトラッカー。">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -70,13 +70,28 @@ nav{border-top:3px solid var(--px)}nav button{border:0;box-shadow:none}nav butto
 .badges div{border:2px solid var(--px)}
 .toast{border:3px solid var(--px);box-shadow:3px 3px 0 var(--sh)}
 img.px{image-rendering:pixelated}
+:root[data-theme="gb"]{--bg:#8bac0f;--card:#9bbc0f;--tx:#0f380f;--sub:#306230;--px:#0f380f;--sh:#306230;--ln:#6f9a0f;--ac:#0f380f}
+:root[data-theme="sakura"]{--bg:#ffe3ec;--card:#fff7fa;--tx:#4a2b3a;--sub:#8a5a70;--px:#4a2b3a;--sh:#c46a8a;--ln:#f2bdd0;--ac:#e0457b}
+:root[data-theme="ocean"]{--bg:#d6ecf7;--card:#f4fbff;--tx:#12324a;--sub:#4a7088;--px:#12324a;--sh:#1f6fa5;--ln:#b3d6e8;--ac:#1f78c8}
+:root[data-theme="neon"]{--bg:#0b0b1f;--card:#15153a;--tx:#e6faff;--sub:#8fa6d9;--px:#00f0ff;--sh:#ff2bd6;--ln:#2a2a66;--ac:#ff2bd6}
+:root[data-theme="retro"]{--bg:#d8d4cc;--card:#f3efe6;--tx:#222222;--sub:#666666;--px:#222222;--sh:#8b1a1a;--ln:#b9b4a8;--ac:#c8102e}
+textarea{width:100%;font-size:13px;padding:8px;border:3px solid var(--px);background:var(--bg);color:var(--tx);font-family:inherit;margin-top:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal div{position:relative;aspect-ratio:1;border:2px solid var(--px);font-size:12px;display:flex;align-items:center;justify-content:center;background:var(--card);cursor:pointer;overflow:hidden}
+.cal div i{position:absolute;inset:0;background:var(--ac)}.cal div b{position:relative;font-weight:400}
+.cal .h{border:0;background:none;aspect-ratio:auto;color:var(--sub);cursor:default}
+.cal .t{outline:3px dashed var(--tx);outline-offset:-5px}.cal .sel{box-shadow:0 0 0 3px var(--tx)}
+#tplbar button,#tplex button{width:auto}
+nav button{font-size:11px;padding:10px 2px}nav button span{font-size:18px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}.modal.on{display:flex}
 </style>
 </head>
 <body>
-<h1>💪 筋トレログ</h1>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1>💪 筋トレログ</h1><div style="display:flex;gap:6px;flex:none"><button class="g sm" id="themebtn">🎨</button><button class="g sm" id="setbtn">⚙️</button><button class="g sm" id="langbtn">EN</button></div></div>
 <div class="toast" id="toast"></div>
 
 <div class="page on" id="p1">
+  <div class="card" id="ping"></div>
   <div class="card">
     <div class="row" style="align-items:center">
       <div><h2>今週の目標</h2><div class="big" id="wk">0/3日</div></div>
@@ -85,27 +100,23 @@ img.px{image-rendering:pixelated}
     <div class="prog"><div id="wkbar" style="width:0"></div></div>
     <div id="lv" style="font-size:16px;font-weight:600"></div>
     <div class="prog"><div id="xpbar" style="width:0"></div></div>
+    <div class="best" id="dstreak" style="color:var(--tx)"></div>
+    <div class="best" id="warn" style="display:none;color:var(--ac)"></div>
   </div>
   <div class="card">
-    <h2>やる気ゼロの日は、これだけでOK</h2>
-    <div class="chips" id="mini">
-      <button class="g" data-e="腕立て伏せ" data-m="胸">腕立て10回</button>
-      <button class="g" data-e="スクワット" data-m="脚">スクワット10回</button>
-      <button class="g" data-e="腹筋" data-m="腹">腹筋10回</button>
-    </div>
-    <div class="best" id="minimsg">押せば今日は1日にカウントされます</div>
-  </div>
-  <div class="card">
+    <div id="tplbar" class="chips" style="flex-wrap:wrap;margin:0 0 6px"></div>
+    <div id="tplex" class="chips" style="flex-wrap:wrap;margin:0 0 10px"></div>
     <label>種目</label>
     <input id="ex" list="exl" placeholder="例：ベンチプレス">
     <datalist id="exl"></datalist>
     <label style="margin-top:10px">鍛える部位（自動判定・変更可）</label>
-    <select id="part"><option>胸</option><option>背中</option><option>脚</option><option>肩</option><option>腕</option><option>腹</option><option>その他</option></select>
+    <select id="part"><option value="胸">胸</option><option value="背中">背中</option><option value="脚">脚</option><option value="肩">肩</option><option value="腕">腕</option><option value="腹">腹</option><option value="その他">その他</option></select>
     <div class="row" style="margin-top:10px">
       <div><label>重量 (kg)</label><input id="w" type="number" inputmode="decimal" step="0.5"></div>
       <div><label>回数</label><input id="r" type="number" inputmode="numeric"></div>
     </div>
     <button id="add">セットを記録</button>
+    <button class="g" id="again" style="display:none;margin-top:8px"></button>
     <div class="best" id="best"></div>
   </div>
   <div class="card">
@@ -117,17 +128,60 @@ img.px{image-rendering:pixelated}
       <button class="g" data-s="120">2分</button>
       <button class="g" data-s="180">3分</button>
     </div>
+    <div class="best" id="restmsg">ボタンを押すと、その種目の休憩時間を覚えます</div>
+  </div>
+  <div class="card">
+    <h2>ツール</h2>
+    <div class="chips"><button class="g" id="twu">ウォームアップ</button><button class="g" id="tpt">プレート計算</button></div>
+    <div id="tpanel"></div>
   </div>
 </div>
 
 <div class="page" id="p2">
+  <div class="card"><h2>目標（推定1RM）</h2><div id="goals"></div>
+    <label style="margin-top:8px">種目</label><input id="gex" list="exl" placeholder="例：ベンチプレス">
+    <label style="margin-top:8px">目標 (kg)</label><input id="gkg" type="number" inputmode="decimal" step="0.5">
+    <button id="gadd">目標を追加</button><div class="best" id="gmsg">達成すると+100XP！　推定1RM＝重量×(1+回数÷30)で計算します</div></div>
   <div class="card"><h2>自己ベスト（推定1RM）</h2><div id="prs"></div></div>
-  <div class="card"><h2>重量の伸び</h2><select id="trsel"></select><div id="trend" style="margin-top:8px"></div></div>
+  <div class="card"><h2>重量の伸び</h2><select id="trsel"></select><div id="trend" style="margin-top:8px"></div><div id="pbest" style="margin-top:8px"></div></div>
   <div class="card"><h2>直近のセット記録</h2><div id="today"></div></div>
 </div>
 
 <div class="page" id="p3">
   <div class="card"><h2>バッジ <span id="bcnt"></span></h2><div class="badges" id="badges"></div></div>
+</div>
+
+<div class="page" id="pc">
+  <div class="card">
+    <div class="row" style="align-items:center"><button class="g sm" id="calprev" style="flex:none">＜</button><div id="calttl" style="flex:1;text-align:center;font-weight:700"></div><button class="g sm" id="calnext" style="flex:none">＞</button></div>
+    <div class="cal" id="cal" style="margin-top:10px"></div>
+    <div class="best" id="calday"></div>
+  </div>
+  <div class="card"><h2>週間まとめ</h2><div id="wsum2"></div></div>
+  <div class="card"><h2>部位バランス（直近14日のセット数）</h2><div id="bal"></div><div class="best" id="balmsg"></div></div>
+  <div class="card"><h2>体重</h2>
+    <div class="row" style="align-items:flex-end"><div><label>体重 (kg)</label><input id="wi" type="number" inputmode="decimal" step="0.1"></div><div style="flex:0 0 100px"><button id="wadd" style="margin:0">記録</button></div></div>
+    <div class="best" id="wsum"></div><div id="wchart"></div>
+    <button class="g" id="wdel" style="margin-top:8px">最後の記録を消す</button>
+  </div>
+</div>
+
+<div class="page" id="ps">
+  <div class="card"><h2>メニュー（よく使う種目のセット）</h2><div id="tpl"></div>
+    <label style="margin-top:10px">メニュー名</label><input id="tn" maxlength="10" placeholder="例：胸の日">
+    <label style="margin-top:8px">種目（カンマ区切り）</label><input id="te" placeholder="例：ベンチプレス,ダンベルフライ">
+    <button id="tadd">メニューを追加</button>
+    <div class="best">追加したメニューは「記録」タブの上に出ます。タップで種目を入力できます</div>
+  </div>
+  <div class="card"><h2>休養日</h2><div class="best" style="margin:0 0 8px">休む曜日を選ぶと、その日に休んでも連続日数が切れません</div><div class="chips" id="restd" style="flex-wrap:wrap"></div></div>
+  <div class="card"><h2>バックアップ</h2>
+    <div class="best" style="margin:0 0 8px">記録・ペット・設定を、まとめて文章にして書き出せます。メモなどに保存しておけば、端末を変えても引き継げます</div>
+    <button class="g" id="bkx">データを書き出す</button>
+    <textarea id="bkt" rows="4" placeholder="ここに書き出したデータが出ます。引き継ぐときはここに貼り付けます"></textarea>
+    <button class="g" id="bkc" style="margin-top:8px">コピーする</button>
+    <button id="bki">貼り付けたデータを読み込む（上書き）</button>
+    <div class="best" id="bkm"></div>
+  </div>
 </div>
 
 <div class="page" id="pq">
@@ -137,14 +191,23 @@ img.px{image-rendering:pixelated}
 </div>
 
 <div class="page" id="pd">
-  <div class="card" id="gal" style="display:none"></div>
-  <div class="card"><h2>なかま図鑑 <span id="dcnt"></span></h2><div class="badges" id="dex"></div><div class="best">持っているなかまをタップすると相棒にできます</div>
-  <button class="g" id="galbtn" style="margin-top:10px">全キャラ見本を見る</button></div>
+  <div class="card"><h2>なかま図鑑 <span id="dcnt"></span></h2><div class="badges" id="dex"></div><div class="best">持っているなかまをタップすると相棒にできます</div></div>
 </div>
+
+<div class="modal" id="edm"><div class="card" style="width:100%;max-width:420px;margin:0">
+  <h2>記録を編集</h2>
+  <label>種目</label><input id="ee">
+  <div class="row" style="margin-top:8px"><div><label>重量 (kg)</label><input id="ew" type="number" inputmode="decimal" step="0.5"></div><div><label>回数</label><input id="er" type="number" inputmode="numeric"></div></div>
+  <label style="margin-top:8px">部位</label><select id="ep"></select>
+  <button id="esv">保存</button>
+  <button class="g" id="edel" style="margin-top:10px">この記録を削除</button>
+  <button class="g" id="ecl" style="margin-top:10px">閉じる</button>
+</div></div>
 
 <nav>
   <button class="on" data-p="p1"><span>✏️</span>記録</button>
   <button data-p="p2"><span>📈</span>ベスト</button>
+  <button data-p="pc"><span>📅</span>カレンダー</button>
   <button data-p="pq"><span>🐾</span>ペット</button>
   <button data-p="pd"><span>📖</span>図鑑</button>
   <button data-p="p3"><span>🎖️</span>バッジ</button>
@@ -171,7 +234,7 @@ function render(){
   $("exl").innerHTML=names.map(function(n){return "<option value=\""+esc(n)+"\">"}).join("");
   var h="",c=0;
   for(var i=log.length-1;i>=0&&c<15;i--,c++){var q=log[i],d=new Date(q.t);
-    h+="<div class=\"set\"><span>"+(d.getMonth()+1)+"/"+d.getDate()+" "+esc(q.ex)+"</span><span>"+q.w+"kg × "+q.r+"<button class=\"x\" onclick=\"del("+i+")\">×</button></span></div>"}
+    h+="<div class=\"set\"><span>"+(d.getMonth()+1)+"/"+d.getDate()+" "+esc(q.ex)+"</span><span>"+q.w+"kg × "+q.r+"<button class=\"x\" style=\"font-size:13px\" onclick=\"openEdit("+i+")\">編集</button><button class=\"x\" onclick=\"del("+i+")\">×</button></span></div>"}
   $("today").innerHTML=h||"<div class=\"best\">まだ記録がありません</div>";
   var pr={};
   log.forEach(function(q){var v=e1rm(q.w,q.r);if(v>0&&(!pr[q.ex]||v>pr[q.ex].v))pr[q.ex]={v:v,w:q.w,r:q.r}});
@@ -184,6 +247,7 @@ function render(){
   if(keep&&pr[keep])sel.value=keep;
   drawTrend();
   gamify();
+  renderExtras();
   pixelize(document.body);
 }
 function drawTrend(){
@@ -205,7 +269,7 @@ function drawTrend(){
    +"<text x=\""+(W-pr)+"\" y=\""+(H-6)+"\" text-anchor=\"end\" style=\""+T+"\">"+(d1.getMonth()+1)+"/"+d1.getDate()+"</text></svg>"
    +(ks.length<2?"<div class=\"best\">2日以上記録すると線がつながります</div>":"");
 }
-$("trsel").onchange=drawTrend;
+$("trsel").onchange=function(){drawTrend();renderPB()};
 var goalv=3;try{goalv=+localStorage.getItem("workout-goal")||3}catch(e){}
 function weekStart(t){var d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()}
 var TTL=["もやし","ビギナー","見習い","常連","アスリート","ストロングマン","鉄人","ゴリラ","ドラゴン","伝説"];
@@ -273,19 +337,22 @@ function petStats(){
   var eggs=[],i=0,pg=0,cnt={};
   log.forEach(function(q){pg++;var m=q.mg||guess(q.ex);cnt[m]=(cnt[m]||0)+1;
     if(pg>=ES[i%3]){var best=null,bc=0;PARTS6.forEach(function(p){if((cnt[p]||0)>bc){bc=cnt[p];best=p}});if(!best)best=PARTS6[i%6];
-      eggs.push(PARTS6.indexOf(best)*2+(((i*37+11)%10)<RT[i%3]?1:0)+(((i*53+7)%10)<4?12:0));i++;pg=0;cnt={}}});
+      var pi=PARTS6.indexOf(best),u=(i*61+23)%100,nd=ES[i%3],th=nd===10?[0,0,8]:nd===15?[0,5,20]:[5,15,35],ix;
+      if(u<th[0])ix=33+i%3;else if(u<th[1])ix=30+Math.floor(pi/2);else if(u<th[2])ix=24+pi;else ix=pi*2+(((i*37+11)%10)<RT[i%3]?1:0)+(((i*53+7)%10)<4?12:0);
+      eggs.push(ix);i++;pg=0;cnt={}}});
   var owned={},sp=0,rare=0,ms=0;
   eggs.forEach(function(e){if(!owned[e]){owned[e]=0;sp++}owned[e]++;if(SPECIES[e][1])rare++});
   Object.keys(owned).forEach(function(e){ms=Math.max(ms,pstage(+e))});
-  return {eggs:eggs,owned:owned,hatched:eggs.length,species:sp,rare:rare,maxStage:ms,pg:pg,need:ES[i%3]};
+  var tier=0;eggs.forEach(function(e){tier=Math.max(tier,SPECIES[e][1])});
+  return {eggs:eggs,owned:owned,tier:tier,hatched:eggs.length,species:sp,rare:rare,maxStage:ms,pg:pg,need:ES[i%3]};
 }
 function curPartner(PS){PS=PS||petStats();if(PARTNER>=0&&PS.owned[PARTNER])return PARTNER;return PS.eggs.length?PS.eggs[0]:-1}
-function partnerIcon(){var P=curPartner();return P<0?eggSprite(15,28):sprite(P,pstage(P),28)}
+function partnerIcon(){var P=curPartner();return P<0?eggSprite(15,28):sprite(P,pstage(P),28,ACC())}
 function setPartner(i){PARTNER=i;jset("workout-partner",i);render()}
 function feed(q){
   var P=curPartner();if(P<0)return "🥚 たまごがあたたまった！";
   var g=5+Math.min(10,Math.round(q.w*q.r/200));if(q.pr)g+=5;
-  var fav=SPECIES[P][0]===(q.mg||guess(q.ex));if(fav)g*=2;
+  var fav=favPart(P,q.mg||guess(q.ex));if(fav)g*=2;
   var st0=pstage(P),lv0=plv(P);PXP[P]=(PXP[P]||0)+g;jset("workout-pxp",PXP);
   var f=pform(P);return f[1]+" +"+g+"XP"+(fav?"（得意部位！）":"")+(pstage(P)>st0?" ✨進化！":plv(P)>lv0?" Lv."+plv(P)+"！":"");
 }
@@ -312,11 +379,14 @@ function pixelize(root){
       var im=new Image();im.src=u;im.className="px";im.alt=m[0];im.style.cssText="width:1.15em;height:1.15em;vertical-align:-0.2em;image-rendering:pixelated";fr.appendChild(im);last=m.index+m[0].length;ch=true}
     if(!ch)return;if(last<t.length)fr.appendChild(document.createTextNode(t.slice(last)));n.parentNode.replaceChild(fr,n)});
 }
-function renderGallery(){
-  $("gal").innerHTML="<h2>全キャラ見本（"+SPECIES.length+"種類×3段階）</h2><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\">"+SPECIES.map(function(sp,i){var n=sp[2];
-    return "<div style=\"border:2px solid var(--px);padding:6px;text-align:center;font-size:11px\">"+[0,1,2].map(function(t){return sprite(i,t,34)}).join("")+"<div>"+n[0][1]+"→"+n[1][1]+"→"+n[2][1]+"</div><div>"+sp[0]+(sp[1]?"・レア":"")+"</div></div>"}).join("")+"</div>";
+var THEMES=[["auto","おまかせ"],["light","パーチメント"],["dark","ナイト"],["gb","ゲームボーイ"],["sakura","さくら"],["ocean","うみ"],["neon","ネオン"],["retro","レトロ"]],THEME=jget("workout-theme","auto");
+function applyTheme(){
+  var r=document.documentElement,n=THEMES.filter(function(t){return t[0]===THEME})[0]||THEMES[0];
+  if(n[0]==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",n[0]);
+  $("themebtn").textContent="🎨";pixelize($("themebtn"));
 }
-$("galbtn").onclick=function(){var g=$("gal"),o=g.style.display==="none";if(o)renderGallery();g.style.display=o?"block":"none";this.textContent=o?"全キャラ見本を閉じる":"全キャラ見本を見る";window.scrollTo(0,0)};
+$("themebtn").onclick=function(){var i=0;THEMES.forEach(function(t,k){if(t[0]===THEME)i=k});THEME=THEMES[(i+1)%THEMES.length][0];jset("workout-theme",THEME);applyTheme();toast("テーマ："+THEMES.filter(function(t){return t[0]===THEME})[0][1])};
+applyTheme();
 var OUT="#2b2b3a";
 // [主色, おなか, アクセント, 耳, 顔, 模様, 翼]
 var SPR=[["#ffd93d","#fff2a8","#ff9f1c","0","k","0","1"],["#5fbf6e","#d9f2c4","#8b5a2b","0","0","D","0"],["#c98a4b","#f6e3c4","#6b4423","r","n","0","0"],["#4cc9a6","#d8fff0","#ff7b7b","m","0","0","0"],
@@ -338,8 +408,8 @@ function mk(px,fn,spark){
   for(y=0;y<16;y++){x=0;while(x<16){var c=h[y][x];if(!c){x++;continue}var e=x;while(e<16&&h[y][e]===c)e++;r+="<rect x=\""+x+"\" y=\""+y+"\" width=\""+(e-x)+"\" height=\"1\" fill=\""+c+"\"/>";x=e}}
   return "<svg viewBox=\"0 0 16 16\" width=\""+px+"\" height=\""+px+"\" shape-rendering=\"crispEdges\" style=\"display:inline-block;vertical-align:middle\">"+r+"</svg>";
 }
-function sprite(P,st,px){
-  var S=SPR[P],c=S[0],bl=S[1],ac=S[2],ear=S[3],face=S[4],pat=S[5],wing=S[6];
+function sprite(P,st,px,acc){
+  var S=SPR[P],c=S[0],bl=S[1],ac=S[2],ear=S[3],face=S[4],pat=S[5],wing=S[6],tr=SPECIES[P][1];
   return mk(px,function(g,put,ell,rect){
     var hy,hr,hry,by=0,brx=0,bry=0;
     if(st===0){hy=8.5;hr=5;hry=4.5}else if(st===1){hy=6.5;hr=4.5;hry=3.8;by=11.2;brx=3.8;bry=3.3}else{hy=6.5;hr=5.2;hry=4;by=11.3;brx=4.8;bry=3.6}
@@ -364,7 +434,14 @@ function sprite(P,st,px){
     if(face==="k")rect(7,hyr+2,2,st===2?2:1,ac);
     if(face==="0"){put(7,hyr+3,OUT);put(8,hyr+3,OUT)}
     if(st>0&&ear!=="m"&&ear!=="f"){put(7,top+1,ac);put(8,top+1,ac)}
-  },st===2);
+  if(acc==="santa"){rect(5,top-1,6,2,"#d62828");rect(4,top+1,8,1,"#ffffff");put(11,top,"#ffffff")}
+  if(acc==="ny"){rect(4,top+1,8,1,"#d62828");rect(7,top,2,1,"#ffd166")}
+  if(acc==="heart"){put(6,top-2,"#ff4d6d");put(8,top-2,"#ff4d6d");rect(6,top-1,3,1,"#ff4d6d");put(7,top,"#ff4d6d")}
+  if(acc==="flower"){rect(10,top-1,2,1,"#ff9bb3");rect(10,top,2,1,"#ff9bb3");put(11,top,"#ffd166")}
+  if(acc==="straw"){rect(3,top,10,1,"#f1c453");rect(5,top-1,6,1,"#f1c453");rect(5,top,6,1,"#c9922b")}
+  if(acc==="witch"){rect(3,top,10,1,"#5b2a86");rect(5,top-2,6,2,"#5b2a86");rect(5,top,6,1,"#ff9500")}
+  if(tr>=4)rect(5,0,6,1,"#ffe066");
+  },st===2||(tr>=2&&st>=1)||tr>=3);
 }
 function eggSprite(need,px){
   var C={10:["#fff3d6","#e8a33d"],15:["#cfe8ff","#6aa7ff"],20:["#e3d1ff","#a77bff"]}[need]||["#fff3d6","#e8a33d"];
@@ -385,6 +462,449 @@ var VOICE2=[
  ["フラミンゴのポーズ、完璧だったでしょ！","片足立ちでも待てるけど…そろそろ動こ？"],["クジラス、大海原の気分だよ。最高だった！","潮が引いちゃうよ。今のうちに泳ごっ"],
  ["どうだにゃ。トラキングの名にふさわしいにゃ","百獣の王でも、サボるのは許さないにゃ"],["パンダゴン…ついに…動いた…ぼく…えらい…？","でも…竹…あるから…うごかなくても…いいよね…？"],
  ["バッファローの群れも負けるわねぇ。母さん鼻が高いわ","草原はいつでもあなたを待ってるわよぉ"],["カバゴンになってもほっぺはパンパンだよ！","大きくなっても回し車はまわすよ！いっしょに！"]];
+var TPL=jget("workout-tpl",null),TSEL=0,WT=jget("workout-weight",[]),CM=new Date(),SELD=null,ARMED=false;
+CM.setDate(1);
+if(!TPL)TPL=[{n:"胸の日",ex:["ベンチプレス","インクラインダンベルプレス","ダンベルフライ"]},{n:"背中の日",ex:["デッドリフト","ラットプルダウン","ベントオーバーロウ"]},{n:"脚の日",ex:["スクワット","レッグプレス","レッグカール"]},{n:"肩・腕の日",ex:["ショルダープレス","サイドレイズ","アームカール"]}];
+function saveTpl(){jset("workout-tpl",TPL)}
+function renderTpl(){
+  var bar=$("tplbar"),ex=$("tplex"),L=$("tpl");bar.textContent="";ex.textContent="";L.textContent="";
+  if(TSEL>=TPL.length)TSEL=0;
+  TPL.forEach(function(t,i){var b=document.createElement("button");b.className="g"+(i===TSEL?" on":"");b.textContent=t.n;b.onclick=function(){TSEL=i;renderTpl()};bar.appendChild(b)});
+  (TPL[TSEL]?TPL[TSEL].ex:[]).forEach(function(e){var b=document.createElement("button");b.className="g";b.textContent=e;b.onclick=function(){$("ex").value=e;showBest()};ex.appendChild(b)});
+  TPL.forEach(function(t,i){var d=document.createElement("div"),a=document.createElement("span"),b=document.createElement("button");d.className="set";a.textContent=t.n+"："+t.ex.join("、");a.style.fontSize="13px";a.style.color="var(--tx)";b.className="x";b.textContent="×";b.onclick=function(){TPL.splice(i,1);saveTpl();renderTpl()};d.appendChild(a);d.appendChild(b);L.appendChild(d)});
+}
+function lineChart(ks,vs){
+  var mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);if(mx===mn){mx+=1;mn-=1}
+  var W=320,H=150,pl=34,pr=10,pt=10,pb=24,T="font-size:10px;fill:var(--sub)";
+  function X(i){return ks.length===1?W/2:pl+(W-pl-pr)*i/(ks.length-1)}
+  function Y(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn))}
+  var d0=new Date(ks[0]),d1=new Date(ks[ks.length-1]);
+  return "<svg viewBox=\"0 0 "+W+" "+H+"\" width=\"100%\" shape-rendering=\"crispEdges\"><polyline points=\""+vs.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1)}).join(" ")+"\" fill=\"none\" stroke-width=\"3\" style=\"stroke:var(--ac)\"/>"
+   +vs.map(function(v,i){return "<rect x=\""+(X(i)-3.5).toFixed(1)+"\" y=\""+(Y(v)-3.5).toFixed(1)+"\" width=\"7\" height=\"7\" style=\"fill:var(--ac);stroke:var(--px);stroke-width:1.5\"/>"}).join("")
+   +"<text x=\"2\" y=\""+(pt+4)+"\" style=\""+T+"\">"+mx.toFixed(1)+"</text><text x=\"2\" y=\""+(H-pb)+"\" style=\""+T+"\">"+mn.toFixed(1)+"</text>"
+   +"<text x=\""+pl+"\" y=\""+(H-6)+"\" style=\""+T+"\">"+(d0.getMonth()+1)+"/"+d0.getDate()+"</text><text x=\""+(W-pr)+"\" y=\""+(H-6)+"\" text-anchor=\"end\" style=\""+T+"\">"+(d1.getMonth()+1)+"/"+d1.getDate()+"</text></svg>";
+}
+function renderCal(){
+  var y=CM.getFullYear(),m=CM.getMonth(),cnt={},sets=0,days=0,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),i,now=new Date(),h="";
+  log.forEach(function(q){var d=new Date(q.t);if(d.getFullYear()===y&&d.getMonth()===m){var k=d.getDate();cnt[k]=(cnt[k]||0)+1}});
+  for(i=1;i<=dim;i++)if(cnt[i]){days++;sets+=cnt[i]}
+  $("calttl").textContent=y+"年"+(m+1)+"月　"+days+"日／"+sets+"セット";
+  ["日","月","火","水","木","金","土"].forEach(function(w){h+="<div class=\"h\">"+w+"</div>"});
+  for(i=0;i<first;i++)h+="<div class=\"h\"></div>";
+  for(i=1;i<=dim;i++){var c=cnt[i]||0,lv=c===0?0:c<5?1:c<10?2:c<15?3:4,td=now.getFullYear()===y&&now.getMonth()===m&&now.getDate()===i;
+    h+="<div class=\""+(td?"t ":"")+(SELD===y+"-"+(m+1)+"-"+i?"sel":"")+"\" onclick=\"pickDay("+y+","+m+","+i+")\"><i style=\"opacity:"+[0,.25,.5,.75,1][lv]+"\"></i><b>"+i+"</b></div>"}
+  $("cal").innerHTML=h;renderDay();
+}
+function pickDay(y,m,d){SELD=y+"-"+(m+1)+"-"+d;renderCal()}
+function renderDay(){
+  var box=$("calday");if(!SELD){box.textContent="日付をタップすると、その日の記録が見られます";return}
+  var L=[],vol=0;log.forEach(function(q,i){if(day(q.t)===SELD){L.push(i);vol+=q.w*q.r}});
+  box.innerHTML=SELD.replace(/-/g,"/")+"："+(L.length?L.length+"セット／総重量"+Math.round(vol)+"kg":"記録なし")+L.map(function(i){var q=log[i];return "<div class=\"set\"><span>"+esc(q.ex)+"</span><span>"+q.w+"kg × "+q.r+"<button class=\"x\" style=\"font-size:13px\" onclick=\"openEdit("+i+")\">編集</button></span></div>"}).join("");
+}
+function renderBal(){
+  var now=Date.now(),c={},last={},mx=1,zero=[];
+  log.forEach(function(q){var m=q.mg||guess(q.ex);if(PARTS6.indexOf(m)<0)return;if(now-q.t<14*864e5)c[m]=(c[m]||0)+1;if(!last[m]||q.t>last[m])last[m]=q.t});
+  PARTS6.forEach(function(m){mx=Math.max(mx,c[m]||0);if(!c[m])zero.push(m)});
+  $("bal").innerHTML=PARTS6.map(function(m){var n=c[m]||0;return "<div class=\"bar\"><b>"+m+"</b><div class=\"tr\"><div class=\"fl\" style=\"width:"+(n/mx*100)+"%\"></div></div><i>"+n+"</i></div>"}).join("");
+  $("balmsg").textContent=log.length&&zero.length?"14日間ゼロ："+zero.join("、"):log.length?"全部位バランスよくできています！":"";
+  var w=null,wd=0;PARTS6.forEach(function(m){if(last[m]){var d=Math.floor((now-last[m])/864e5);if(d>wd){wd=d;w=m}}});
+  var wn=$("warn");if(w&&wd>=7){wn.textContent="💡 "+w+"は"+wd+"日やっていません";wn.style.display="block"}else wn.style.display="none";
+}
+function renderWt(){
+  var A=WT.slice().sort(function(a,b){return a.t-b.t}),n=A.length;
+  if(!n){$("wchart").textContent="体重を記録するとグラフが出ます";$("wsum").textContent="";return}
+  var lastw=A[n-1],ref=A.filter(function(x){return x.t>=lastw.t-30*864e5})[0],df=lastw.kg-ref.kg,B=A.slice(-30);
+  $("wsum").textContent="最新 "+lastw.kg.toFixed(1)+"kg"+(ref!==lastw?"　30日で "+(df>0?"+":"")+df.toFixed(1)+"kg":"");
+  $("wchart").innerHTML=lineChart(B.map(function(x){return x.t}),B.map(function(x){return x.kg}));
+}
+var GOALS=jget("workout-goals",[]),GDONE=jget("workout-gdone",0),TOOL="",EDI=-1;
+function bestE(ex){var b=0;log.forEach(function(q){if(q.ex===ex){var v=e1rm(q.w,q.r);if(v>b)b=v}});return b}
+function checkGoals(){var ch=false;GOALS.forEach(function(g){if(!g.done&&bestE(g.ex)>=g.kg){g.done=true;GDONE++;ch=true;ATK=(ATK?ATK+"\n":"")+"🎯 目標達成！"+g.ex+" "+g.kg+"kg"}});if(ch){jset("workout-goals",GOALS);jset("workout-gdone",GDONE)}}
+function renderGoals(){
+  $("goals").innerHTML=GOALS.map(function(g,i){var cur=bestE(g.ex),pc=Math.min(100,cur/g.kg*100);
+    return "<div style=\"margin:10px 0\"><div class=\"set\" style=\"border:0;padding:0 0 4px\"><span>"+esc(g.ex)+(g.done?" ✅":"")+"</span><span>現在"+cur.toFixed(1)+" / "+g.kg+"kg<button class=\"x\" onclick=\"delGoal("+i+")\">×</button></span></div><div class=\"pbar\"><div style=\"width:"+pc+"%\"></div></div></div>"}).join("")||"<div class=\"best\">目標を追加しましょう</div>";
+}
+function delGoal(i){GOALS.splice(i,1);jset("workout-goals",GOALS);render()}
+$("gadd").onclick=function(){var ex=$("gex").value.trim(),kg=parseFloat($("gkg").value);
+  if(!ex||isNaN(kg)||kg<=0)return;
+  if(kg<=bestE(ex)){$("gmsg").textContent="今の自己ベスト（"+bestE(ex).toFixed(1)+"kg）より高い目標にしてください";return}
+  GOALS.push({ex:ex,kg:kg});jset("workout-goals",GOALS);$("gex").value="";$("gkg").value="";$("gmsg").textContent="目標を追加しました！";render();
+};
+function recalcPR(){var best={};log.forEach(function(q){var v=e1rm(q.w,q.r),o=best[q.ex]||0;q.pr=o>0&&v>o;if(v>o)best[q.ex]=v})}
+function openEdit(i){var q=log[i];if(!q)return;EDI=i;$("ee").value=q.ex;$("ew").value=q.w;$("er").value=q.r;$("ep").innerHTML=$("part").innerHTML;$("ep").value=q.mg||guess(q.ex);$("edm").classList.add("on")}
+function closeEdit(){EDI=-1;$("edm").classList.remove("on")}
+$("ecl").onclick=closeEdit;
+$("esv").onclick=function(){var ex=$("ee").value.trim(),w=parseFloat($("ew").value),r=parseInt($("er").value,10);
+  if(EDI<0||!ex||isNaN(w)||isNaN(r)||r<1)return;
+  var q=log[EDI];q.ex=ex;q.w=w;q.r=r;q.mg=$("ep").value;recalcPR();save();closeEdit();render()};
+$("edel").onclick=function(){if(EDI<0)return;log.splice(EDI,1);recalcPR();save();closeEdit();render()};
+function r25(x){return Math.round(x/2.5)*2.5}
+function toolOut(){
+  var w=parseFloat($("tw").value),o=$("tout");if(!(w>0)){o.textContent="重量を入れてください";return}
+  if(TOOL==="wu"){
+    var bar=20,seen={},L=[[.4,10],[.6,5],[.75,3],[.9,1]].map(function(a){return [Math.max(bar,r25(w*a[0])),a[1]]}).filter(function(a){if(seen[a[0]]||a[0]>=w)return false;seen[a[0]]=1;return true});
+    o.innerHTML=L.map(function(a,i){return "<div class=\"set\"><span>アップ"+(i+1)+"</span><span>"+a[0]+"kg × "+a[1]+"回</span></div>"}).join("")+"<div class=\"set\"><span>本番</span><span>"+w+"kg</span></div><div class=\"best\">アップの休憩は短め（30〜60秒）でOKです。バーは20kgで計算しています</div>";
+  }else{
+    var bar2=parseFloat($("tbar").value),rem=(w-bar2)/2;
+    if(rem<0){o.textContent="バー（"+bar2+"kg）より軽い重量です";return}
+    var P=[25,20,15,10,5,2.5,1.25],used=[],sum=0;
+    P.forEach(function(p){var n=Math.floor((rem-sum+1e-6)/p);if(n>0){used.push(p+"kg × "+n+"枚");sum+=p*n}});
+    var tot=bar2+sum*2;
+    o.innerHTML="<div class=\"set\"><span>片側</span><span>"+(used.join("、")||"プレートなし")+"</span></div><div class=\"set\"><span>合計</span><span>"+tot+"kg</span></div>"+(Math.abs(tot-w)>0.01?"<div class=\"best\">"+w+"kgはぴったりにできません。いちばん近い軽い重さが"+tot+"kgです</div>":"");
+  }
+}
+function openTool(mode){
+  TOOL=TOOL===mode?"":mode;var box=$("tpanel");
+  if(!TOOL){box.innerHTML="";return}
+  box.innerHTML="<label style=\"margin-top:10px\">"+(mode==="wu"?"本番の重量 (kg)":"目標の重量 (kg)")+"</label><input id=\"tw\" type=\"number\" inputmode=\"decimal\" step=\"0.5\" value=\""+($("w").value||"")+"\">"
+    +(mode==="pt"?"<label style=\"margin-top:8px\">バーの重さ (kg)</label><select id=\"tbar\"><option>20</option><option>15</option><option>10</option></select>":"")+"<div id=\"tout\" style=\"margin-top:8px\"></div>";
+  $("tw").oninput=toolOut;if($("tbar"))$("tbar").onchange=toolOut;toolOut();
+}
+$("twu").onclick=function(){openTool("wu")};$("tpt").onclick=function(){openTool("pt")};
+var REST=jget("workout-restdays",[]),RESTMAP=jget("workout-rest-sec",{}),RHIDE=jget("workout-roomhide",[]),ROOMOPEN=false,ROOMST={n:0,hatched:0,qdone:0,lvl:1,species:0,treat:0};
+var EVENTS=[{id:"xmas",n:"クリスマス",s:[12,20],e:[12,25],acc:"santa",ic:"🎄"},{id:"ny",n:"年末年始",s:[12,29],e:[1,3],acc:"ny",ic:"🎍"},{id:"val",n:"バレンタイン",s:[2,10],e:[2,14],acc:"heart",ic:"💝"},{id:"spr",n:"お花見",s:[3,25],e:[4,8],acc:"flower",ic:"🌸"},{id:"sum",n:"夏祭り",s:[7,15],e:[8,31],acc:"straw",ic:"🌻"},{id:"hal",n:"ハロウィン",s:[10,25],e:[10,31],acc:"witch",ic:"🎃"}];
+function inRange(ev,d){var v=(d.getMonth()+1)*100+d.getDate(),a=ev.s[0]*100+ev.s[1],b=ev.e[0]*100+ev.e[1];return a<=b?(v>=a&&v<=b):(v>=a||v<=b)}
+function curEvent(){var n=new Date();return EVENTS.filter(function(e){return inRange(e,n)})[0]||null}
+function ACC(){var e=curEvent();return e?e.acc:""}
+function evBest(ev){var m={},best=0,seen={},wrap=ev.s[0]*100+ev.s[1]>ev.e[0]*100+ev.e[1];
+  log.forEach(function(q){var d=new Date(q.t);if(!inRange(ev,d))return;var y=(wrap&&d.getMonth()+1<=ev.e[0])?d.getFullYear()-1:d.getFullYear();seen[y+"|"+day(q.t)]=1});
+  Object.keys(seen).forEach(function(x){var y=x.split("|")[0];m[y]=(m[y]||0)+1;best=Math.max(best,m[y])});return best}
+function streakInfo(){
+  if(!log.length)return {cur:0,best:0};
+  var S={};log.forEach(function(q){S[day(q.t)]=1});
+  var first=new Date(Math.min.apply(null,log.map(function(q){return q.t})));first.setHours(0,0,0,0);
+  var now=new Date(),td=day(now.getTime()),run=0,best=0,d=new Date(first);
+  for(var i=0;i<1500&&d<=now;i++){var k=day(d.getTime());
+    if(S[k]){run++;if(run>best)best=run}else if(REST.indexOf(d.getDay())>=0||k===td){}else run=0;
+    d.setDate(d.getDate()+1)}
+  return {cur:run,best:best};
+}
+function renderStreak(){var si=streakInfo();$("dstreak").textContent="🔥 連続"+si.cur+"日（最高"+si.best+"日）"+(REST.indexOf(new Date().getDay())>=0?"　今日は休養日":"")}
+function renderRest(){var box=$("restd");box.textContent="";["日","月","火","水","木","金","土"].forEach(function(w,i){var b=document.createElement("button");b.className="g"+(REST.indexOf(i)>=0?" on":"");b.textContent=w;b.style.width="auto";b.onclick=function(){var k=REST.indexOf(i);if(k>=0)REST.splice(k,1);else REST.push(i);jset("workout-restdays",REST);render()};box.appendChild(b)})}
+function wsStats(start){var end=start+7*864e5,S={},sets=0,vol=0,prs=0,pc={};
+  log.forEach(function(q){if(q.t>=start&&q.t<end){S[day(q.t)]=1;sets++;vol+=q.w*q.r;if(q.pr)prs++;var m=q.mg||guess(q.ex);pc[m]=(pc[m]||0)+1}});
+  var top=null,tc=0,k;for(k in pc)if(pc[k]>tc){tc=pc[k];top=k}
+  return {days:Object.keys(S).length,sets:sets,vol:Math.round(vol),prs:prs,top:top}}
+function wsText(t){return t.sets?t.days+"日／"+t.sets+"セット／総重量"+t.vol+"kg／ベスト更新"+t.prs+"回"+(t.top?"／一番多い部位："+t.top:""):"記録なし"}
+function renderWeek(){var cur=weekStart(Date.now()),a=wsStats(cur),b=wsStats(weekStart(cur-864e5));
+  $("wsum2").innerHTML="<div class=\"set\" style=\"display:block\"><b>今週</b>　"+wsText(a)+"<div class=\"best\" style=\"margin:4px 0 0\">"+(a.days>=goalv?"週の目標を達成しています！":"目標まであと"+(goalv-a.days)+"日")+"</div></div><div class=\"set\" style=\"display:block\"><b>先週</b>　"+wsText(b)+"</div>"}
+function pickTpl(i){TSEL=i;renderTpl();window.scrollTo(0,0)}
+function renderPing(){
+  var PS=petStats(),P=curPartner(PS),now=new Date(),td=day(now.getTime()),done=log.some(function(q){return day(q.t)===td}),isRest=REST.indexOf(now.getDay())>=0,ev=curEvent(),h="",last={};
+  log.forEach(function(q){var m=q.mg||guess(q.ex);if(PARTS6.indexOf(m)>=0&&(!last[m]||q.t>last[m]))last[m]=q.t});
+  var rec=null,rd=-1;PARTS6.forEach(function(m){var dd=last[m]?Math.floor((now.getTime()-last[m])/864e5):99;if(dd>rd){rd=dd;rec=m}});
+  var msg=done?"今日もやったね！おつかれさま":isRest?"今日は休養日。しっかり休もう":"今日のおすすめ："+rec+(rd===99?"（まだやってません）":"（"+rd+"日ぶり）");
+  var ti=-1;TPL.forEach(function(t,i){if(ti<0&&t.ex.some(function(e){return guess(e)===rec}))ti=i});
+  if(ev)h+="<div class=\"best\" style=\"color:var(--ac);margin:0 0 8px\">"+ev.ic+" "+ev.n+"イベント開催中！期間中に3日トレーニングで限定バッジ（いま"+evBest(ev)+"/3日）</div>";
+  h+="<div style=\"display:flex;gap:10px;align-items:center\"><div>"+(P<0?eggSprite(15,48):sprite(P,pstage(P),48,ACC()))+"</div><div style=\"flex:1\"><div style=\"font-size:14px\">"+(P<0?"たまごを孵そう":"「"+say(P)+"」")+"</div><div class=\"best\" style=\"margin:4px 0 0;color:var(--tx)\">"+msg+"</div></div></div>";
+  if(!done&&!isRest&&ti>=0)h+="<button class=\"g\" style=\"margin-top:10px\" onclick=\"pickTpl("+ti+")\">「"+esc(TPL[ti].n)+"」を開く</button>";
+  var dw=now.getDay();
+  if(dw===0)h+="<div class=\"best\">📋 今週のまとめ："+wsText(wsStats(weekStart(now.getTime())))+"</div>";
+  if(dw===1)h+="<div class=\"best\">📋 先週のまとめ："+wsText(wsStats(weekStart(weekStart(now.getTime())-864e5)))+"</div>";
+  $("ping").innerHTML=h;
+}
+function renderPB(){var ex=$("trsel").value,box=$("pbest");if(!ex){box.textContent="";return}
+  var mw=0,mr=0,ms=0,dv={},e=0,md=0,k;
+  log.forEach(function(q){if(q.ex!==ex)return;mw=Math.max(mw,q.w);mr=Math.max(mr,q.r);ms=Math.max(ms,q.w*q.r);var d=day(q.t);dv[d]=(dv[d]||0)+q.w*q.r;e=Math.max(e,e1rm(q.w,q.r))});
+  for(k in dv)md=Math.max(md,dv[k]);
+  box.innerHTML=[["推定1RM",e.toFixed(1)+"kg"],["最大重量",mw+"kg"],["最多回数",mr+"回"],["1セットの最大ボリューム",Math.round(ms)+"kg"],["1日の最大ボリューム",Math.round(md)+"kg"]].map(function(a){return "<div class=\"set\"><span>"+a[0]+"</span><span>"+a[1]+"</span></div>"}).join("");}
+function updateAgain(){var n=$("ex").value.trim(),last=null,i,b=$("again");
+  for(i=log.length-1;i>=0;i--)if(log[i].ex===n&&log[i].w>0){last=log[i];break}
+  if(last){b.style.display="block";b.textContent="前回と同じで記録（"+last.w+"kg × "+last.r+"回）";b.onclick=function(){$("w").value=last.w;$("r").value=last.r;$("part").value=last.mg||guess(n);$("add").click()}}else b.style.display="none"}
+$("ex").addEventListener("input",updateAgain);
+var ITEMS=[
+ ["bed","ベッド",function(){return true},"最初から",function(R){return R(1,15,12,5,"#7a5c3e")+R(1,13,12,3,"#cfe3ff")+R(1,12,4,2,"#ffffff")+R(5,13,8,3,"#6aa7ff")}],
+ ["rug","ラグ",function(t){return t.treat>=5},"おやつを5個あげる",function(R){return R(12,20,14,3,"#e86a6a")+R(13,21,12,1,"#ffd166")}],
+ ["plant","観葉植物",function(t){return t.qdone>=5},"クエストを5回達成",function(R){return R(26,14,4,4,"#c97c4a")+R(25,9,6,5,"#4caf50")+R(27,7,2,2,"#4caf50")}],
+ ["dumb","ダンベル",function(t){return t.n>=50},"50セット記録",function(R){return R(20,19,8,1,"#555555")+R(19,18,2,3,"#333333")+R(27,18,2,3,"#333333")}],
+ ["ball","ボール",function(t){return t.hatched>=3},"3匹ゲット",function(R){return R(22,17,3,3,"#ff6b6b")+R(21,18,1,1,"#ff6b6b")+R(25,18,1,1,"#ff6b6b")+R(23,17,1,1,"#ffffff")}],
+ ["lamp","ランプ",function(t){return t.lvl>=5},"レベル5",function(R){return R(28,3,2,1,"#888888")+R(27,4,4,3,"#ffe066")}],
+ ["poster","ポスター",function(t){return t.species>=6},"図鑑6種",function(R){return R(15,2,8,6,"#ffffff")+R(16,3,6,4,"#6aa7ff")+R(18,4,2,2,"#ffd166")}],
+ ["star","星の飾り",function(t){return t.n>=100},"100セット記録",function(R){return R(2,1,1,1,"#ffd93d")+R(6,2,1,1,"#ffd93d")+R(10,1,1,1,"#ffd93d")+R(26,1,1,1,"#ffd93d")+R(30,2,1,1,"#ffd93d")}]];
+function roomSvg(P,st,slp){
+  function R(x,y,w,h,c){return "<rect x=\""+x+"\" y=\""+y+"\" width=\""+w+"\" height=\""+h+"\" fill=\""+c+"\"/>"}
+  var o=R(0,0,32,16,"#e8dcc0")+R(0,16,32,8,"#b08968")+R(0,16,32,1,"#8a6a4a");
+  ITEMS.forEach(function(it){if(it[2](ROOMST)&&RHIDE.indexOf(it[0])<0)o+=it[4](R)});
+  o+="<g transform=\"translate("+(slp?3:14)+",6)\">"+sprite(P,st,16,ACC()).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")+"</g>";
+  if(slp)o+="<rect x=\"0\" y=\"0\" width=\"32\" height=\"24\" fill=\"#1b1b4a\" fill-opacity=\".45\"/>";
+  return "<svg viewBox=\"0 0 32 24\" width=\"100%\" shape-rendering=\"crispEdges\" style=\"max-width:288px;display:block;margin:0 auto;border:3px solid var(--px);cursor:pointer\">"+o+"</svg>";
+}
+function roomCtl(){return ITEMS.map(function(it){var ok=it[2](ROOMST),on=RHIDE.indexOf(it[0])<0;
+  return ok?"<button class=\"g"+(on?" on":"")+"\" style=\"width:auto;margin:0\" onclick=\"toggleItem('"+it[0]+"')\">"+it[1]+"</button>":"<span class=\"best\" style=\"display:inline-block;margin:0 8px 0 0\">🔒"+it[1]+"（"+it[3]+"）</span>"}).join(" ")}
+function toggleItem(id){var k=RHIDE.indexOf(id);if(k>=0)RHIDE.splice(k,1);else RHIDE.push(id);jset("workout-roomhide",RHIDE);render()}
+function toggleRoom(){ROOMOPEN=!ROOMOPEN;render()}
+var LANG=jget("workout-lang","ja"),EXACT={},PM={"胸":"Chest","背中":"Back","脚":"Legs","肩":"Shoulders","腕":"Arms","腹":"Abs","その他":"Other","全部位":"All"},RR={"レア":"Rare","スーパー":"Super","ウルトラ":"Ultra","レジェンド":"Legend","イベント":"Event"},PR="(胸|背中|脚|肩|腕|腹)";
+function pmap(p){return p.split("/").map(function(x){return PM[x]||x}).join("/")}
+(`記録|Log
+ベスト|Best
+カレンダー|Calendar
+ペット|Pet
+図鑑|Dex
+バッジ|Badges
+今週の目標|Weekly goal
+目標（日/週）|Goal (days/wk)
+種目|Exercise
+鍛える部位（自動判定・変更可）|Muscle (auto, editable)
+重量 (kg)|Weight (kg)
+回数|Reps
+セットを記録|Log set
+休憩タイマー|Rest timer
+60秒|60s
+90秒|90s
+2分|2 min
+3分|3 min
+ボタンを押すと、その種目の休憩時間を覚えます|Tap a button to save this exercise's rest time
+ツール|Tools
+ウォームアップ|Warm-up
+プレート計算|Plate calc
+本番の重量 (kg)|Working weight (kg)
+目標の重量 (kg)|Target weight (kg)
+バーの重さ (kg)|Bar weight (kg)
+目標（推定1RM）|Goals (est. 1RM)
+目標 (kg)|Goal (kg)
+目標を追加|Add goal
+自己ベスト（推定1RM）|Personal bests (est. 1RM)
+推定1RM|Est. 1RM
+最大重量|Max weight
+最多回数|Max reps
+1セットの最大ボリューム|Best single-set volume
+1日の最大ボリューム|Best daily volume
+重量の伸び|Progress
+直近のセット記録|Recent sets
+記録を編集|Edit set
+保存|Save
+この記録を削除|Delete this set
+閉じる|Close
+部位|Muscle
+編集|Edit
+今週|This week
+先週|Last week
+週間まとめ|Weekly summary
+部位バランス（直近14日のセット数）|Muscle balance (sets, last 14 days)
+体重|Body weight
+体重 (kg)|Weight (kg)
+最後の記録を消す|Delete last entry
+相棒|Partner
+たまご|Egg
+今日のクエスト|Today's quests
+3つ全部クリアするとバッジがもらえます|Clear all 3 to earn a badge
+なかま図鑑|Creature dex
+持っているなかまをタップすると相棒にできます|Tap a creature you own to make it your partner
+休養日|Rest days
+休む曜日を選ぶと、その日に休んでも連続日数が切れません|Pick rest days: resting on them won't break your streak
+日|Sun
+月|Mon
+火|Tue
+水|Wed
+木|Thu
+金|Fri
+土|Sat
+メニュー（よく使う種目のセット）|Menus (saved exercise sets)
+メニュー名|Menu name
+種目（カンマ区切り）|Exercises (comma-separated)
+メニューを追加|Add menu
+追加したメニューは「記録」タブの上に出ます。タップで種目を入力できます|Menus appear at the top of the Log tab. Tap an exercise to fill it in.
+バックアップ|Backup
+記録・ペット・設定を、まとめて文章にして書き出せます。メモなどに保存しておけば、端末を変えても引き継げます|Export your logs, pets and settings as text. Save it somewhere and you can restore it on another device.
+データを書き出す|Export data
+コピーする|Copy
+貼り付けたデータを読み込む（上書き）|Import pasted data (overwrites)
+達成すると+100XP！　推定1RM＝重量×(1+回数÷30)で計算します|+100 XP when reached. Est. 1RM = weight × (1 + reps ÷ 30).
+今日1セットやる|Do 1 set today
+合計6セットやる|Do 6 sets in total
+2種目やる|Do 2 exercises
+自己ベストを更新する|Set a new PR
+総重量1000kgを達成|Lift 1000 kg in total
+りんご|Apple
+ナッツ|Nuts
+おさかな|Fish
+にんじん|Carrot
+おにく|Meat
+クッキー|Cookie
+ベッド|Bed
+ラグ|Rug
+観葉植物|Plant
+ダンベル|Dumbbell
+ボール|Ball
+ランプ|Lamp
+ポスター|Poster
+星の飾り|Star decor
+胸の日|Chest day
+背中の日|Back day
+脚の日|Leg day
+肩・腕の日|Shoulder/Arm day
+ベンチプレス|Bench Press
+インクラインダンベルプレス|Incline DB Press
+ダンベルフライ|DB Fly
+デッドリフト|Deadlift
+ラットプルダウン|Lat Pulldown
+ベントオーバーロウ|Bent-over Row
+スクワット|Squat
+レッグプレス|Leg Press
+レッグカール|Leg Curl
+ショルダープレス|Shoulder Press
+サイドレイズ|Side Raise
+アームカール|Arm Curl
+レア|Rare
+スーパー|Super
+ウルトラ|Ultra
+レジェンド|Legend
+イベント|Event
+例：ベンチプレス|e.g. Bench Press
+例：ベンチプレス,ダンベルフライ|e.g. Bench Press, DB Fly
+例：胸の日|e.g. Chest day
+ここに書き出したデータが出ます。引き継ぐときはここに貼り付けます|Exported data appears here. Paste it here to restore.
+初記録|First log
+10セット|10 sets
+50セット|50 sets
+100セット|100 sets
+300セット|300 sets
+1000セット|1000 sets
+3日記録|3 days logged
+10日記録|10 days logged
+30日記録|30 days logged
+100日記録|100 days logged
+自己ベスト|First PR
+ベスト5回|5 PRs
+ベスト20回|20 PRs
+週目標達成|Weekly goal met
+5週達成|5 goal weeks
+3週連続|3-week streak
+5週連続|5-week streak
+10週連続|10-week streak
+全部位制覇|All muscles
+5種目|5 exercises
+10種目|10 exercises
+総重量1t|1 t lifted
+総重量10t|10 t lifted
+総重量100t|100 t lifted
+レベル5|Level 5
+レベル10|Level 10
+クエスト10回|10 quests
+クエスト50回|50 quests
+クエスト全制覇|Quest sweep
+好物発見|Favorite found
+好物5種|5 favorites
+初おやつ|First treat
+おやつ10個|10 treats
+ダブり3回|3 duplicates
+7日連続|7-day streak
+30日連続|30-day streak
+休養日を決めた|Rest days set
+クリスマス3日|Xmas 3 days
+年末年始3日|New Year 3 days
+バレンタイン3日|Valentine 3 days
+お花見3日|Hanami 3 days
+夏祭り3日|Festival 3 days
+ハロウィン3日|Halloween 3 days
+目標達成|Goal reached
+目標5回達成|5 goals reached
+体重記録|Weight logged
+体重30日|30 weight days
+スーパー入手|Got a Super
+ウルトラ入手|Got an Ultra
+レジェンド入手|Got a Legend
+初孵化|First hatch
+5匹ゲット|5 creatures
+図鑑6種|Dex 6
+図鑑12種|Dex 12
+図鑑24種|Dex 24
+図鑑コンプ|Dex complete
+レア入手|Got a Rare
+進化|Evolved
+最終進化|Final form
+朝トレ|Morning workout
+夜トレ|Night workout
+胸マスター|Chest master
+背中マスター|Back master
+脚マスター|Legs master
+肩マスター|Shoulders master
+腕マスター|Arms master
+腹マスター|Abs master`).split("\n").forEach(function(l){var i=l.indexOf("|");if(i>0)EXACT[l.slice(0,i)]=l.slice(i+1)});
+for(var pk in PM)EXACT[pk]=PM[pk];
+var PATS=[
+ [/筋トレログ/,"Workout Log"],
+ [/連続(\d+)日（最高(\d+)日）/,"Streak $1 days (best $2)"],[/　今日は休養日/,"  Rest day today"],
+ [/今日もやったね！おつかれさま/,"Great work today!"],[/今日は休養日。しっかり休もう/,"Rest day today. Recover well!"],
+ [new RegExp("今日のおすすめ："+PR+"（まだやってません）"),function(_,p){return "Today's pick: "+PM[p]+" (not trained yet)"}],
+ [new RegExp("今日のおすすめ："+PR+"（(\\d+)日ぶり）"),function(_,p,d){return "Today's pick: "+PM[p]+" ("+d+" days ago)"}],
+ [/「(.+?)」を開く/,"Open \"$1\""],[/たまごを孵そう/,"Hatch an egg"],
+ [/今週のまとめ：/,"This week: "],[/先週のまとめ：/,"Last week: "],
+ [/イベント開催中！期間中に3日トレーニングで限定バッジ（いま/,"Event running! Train 3 days for a limited badge (now "],[/\/3日）/,"/3 days)"],
+ [new RegExp("(\\d+)日／(\\d+)セット／総重量(\\d+)kg／ベスト更新(\\d+)回／一番多い部位："+PR),function(_,a,b,c,d,p){return a+" days / "+b+" sets / "+c+" kg / "+d+" PRs / top: "+PM[p]}],
+ [/記録なし/,"no records"],[/週の目標を達成しています！/,"Weekly goal reached!"],[/目標まであと(\d+)日/,"$1 more days to the goal"],
+ [/前回と同じで記録（(.+?)）/,"Log same as last ($1)"],
+ [/(\d+)年(\d+)月　(\d+)日／(\d+)セット/,"$1/$2  $3 days / $4 sets"],
+ [/(\d+)セット／総重量(\d+)kg/,"$1 sets / $2 kg total"],
+ [/(\d+)\/(\d+)日/,"$1/$2 days"],
+ [/最新 ([\d.]+)kg/,"Latest $1kg"],[/30日で/,"30 days: "],[/現在([\d.]+) \/ ([\d.]+)kg/,"Now $1 / $2kg"],
+ [/目標を追加しましょう/,"Add a goal"],[/今の自己ベスト（([\d.]+)kg）より高い目標にしてください/,"Set a goal above your current best ($1kg)"],[/目標を追加しました！/,"Goal added!"],
+ [/重量つきで記録するとここにグラフが出ます/,"Log weighted sets to see the chart"],[/重量つきで記録するとここに出ます/,"Log weighted sets to see this"],
+ [/2日以上記録すると線がつながります/,"Log on 2+ days to connect the line"],[/体重を記録するとグラフが出ます/,"Log your weight to see the chart"],
+ [/まだ記録がありません/,"No records yet"],[/日付をタップすると、その日の記録が見られます/,"Tap a date to see that day's sets"],
+ [/前回：/,"Last: "],[/記録しました/,"Logged"],[/自己ベスト更新！/,"New PR!"],[/休憩終了！/,"Rest over!"],
+ [/重量を入れてください/,"Enter a weight"],[/アップ(\d+)/,"Warm-up $1"],[/本番/,"Working set"],[/片側/,"Per side"],[/合計/,"Total"],[/プレートなし/,"No plates"],[/ × (\d+)枚/," × $1 plates"],
+ [/アップの休憩は短め（30〜60秒）でOKです。バーは20kgで計算しています/,"Keep warm-up rests short (30-60 s). Calculated with a 20 kg bar."],
+ [/バー（([\d.]+)kg）より軽い重量です/,"Lighter than the bar ($1kg)"],[/はぴったりにできません。いちばん近い軽い重さが/," can't be loaded exactly. Closest lighter load: "],[/kgです/,"kg"],
+ [/ふつうのたまご/,"Plain egg"],[/ちょっといいたまご/,"Good egg"],[/大きなたまご（レアが出やすい）/,"Big egg (better rarity odds)"],[/：あと(\d+)セットで孵化/,": $1 more sets to hatch"],
+ [/孵化するまでに一番多く鍛えた部位のなかまが生まれます/,"The creature matches the muscle you trained most before hatching."],
+ [new RegExp("得意：(胸/背中|脚/肩|腕/腹|全部位|胸|背中|脚|肩|腕|腹)"),function(_,p){return "Specialty: "+pmap(p)}],[/得意：/,"Specialty: "],[/好物：/,"Favorite: "],[/りんご/,"Apple"],[/ナッツ/,"Nuts"],[/おさかな/,"Fish"],[/にんじん/,"Carrot"],[/おにく/,"Meat"],[/クッキー/,"Cookie"],[/次の進化：/,"Next evolution: "],[/最終進化！/,"Final form!"],
+ [/得意部位のセットは育成ポイント2倍/,"Sets for the specialty muscle give 2x points"],
+ [/おやつ残り(\d+)個。普通は\+60XP、好物は\+150XP（いろいろあげて好物を探そう）/,"$1 treats left. Normal +60 XP, favorite +150 XP (try different ones!)"],
+ [/まだ相棒がいません。トレーニングでたまごを孵そう/,"No partner yet. Train to hatch an egg!"],
+ [new RegExp("^(胸/背中|脚/肩|腕/腹|全部位|胸|背中|脚|肩|腕|腹)・(レア|スーパー|ウルトラ|レジェンド|イベント)$"),function(_,p,r){return pmap(p)+" · "+RR[r]}],
+ [new RegExp(PR+"を3セットやる"),function(_,p){return "Do 3 sets of "+PM[p]}],
+ [/レベルアップ！/,"Level up!"],[/新バッジ「(.+?)」/,function(_,n){return "New badge: \""+(EXACT[n]||n)+"\""}],[/クエスト達成！/,"Quest complete!"],[/目標達成！/,"Goal reached!"],[/テーマ：/,"Theme: "],
+ [/たまごが孵った！/,"An egg hatched!"],[/が生まれた！（新しい仲間！）/," was born! (new creature!)"],[/が生まれた！（ダブり：おやつ\+3）/," was born! (duplicate: +3 treats)"],[/たまごがあたたまった！/,"The egg is warming up!"],
+ [/書き出しました。「コピーする」を押して、メモなどに保存してください/,"Exported. Tap Copy and save it somewhere."],[/コピーしました/,"Copied"],
+ [/今のデータが上書きされます。よければ、もう一度押してください/,"This will overwrite your current data. Tap again to confirm."],
+ [/(\d+)件を読み込みました。このページを開き直してください/,"Imported $1 items. Please reopen this page."],[/読み込めませんでした。書き出したデータをそのまま貼り付けてください/,"Couldn't import. Paste the exported data as-is."],
+ [/もやし/,"Sprout"],[/ビギナー/,"Beginner"],[/見習い/,"Apprentice"],[/常連/,"Regular"],[/アスリート/,"Athlete"],[/ストロングマン/,"Strongman"],[/鉄人/,"Iron Man"],[/ゴリラ/,"Gorilla"],[/ドラゴン/,"Dragon"],[/伝説/,"Legend"],
+ [/(\d+)週/,"$1 wk"],[/(\d+)日/,"$1 d"],[/(\d+)回/,"$1 reps"],[/(\d+)セット/,"$1 sets"]
+];
+function enText(t){var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t),c=m[2];if(!c)return t;if(EXACT[c])return m[1]+EXACT[c]+m[3];var r=c;PATS.forEach(function(q){r=r.replace(q[0],q[1])});return m[1]+r+m[3]}
+function translate(root){
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
+  while((n=w.nextNode())){var pr=n.parentNode;if(!pr||/^(SCRIPT|STYLE)$/.test(pr.nodeName))continue;if(n._ja===undefined)n._ja=n.nodeValue;var v=LANG==="en"?enText(n._ja):n._ja;if(n.nodeValue!==v)n.nodeValue=v}
+  [].forEach.call(root.querySelectorAll("[placeholder]"),function(e){if(e._ph===undefined)e._ph=e.getAttribute("placeholder");var v=LANG==="en"?enText(e._ph):e._ph;if(e.getAttribute("placeholder")!==v)e.setAttribute("placeholder",v)});
+}
+var TRB=false;
+new MutationObserver(function(){if(TRB)return;TRB=true;setTimeout(function(){TRB=false;translate(document.body)},30)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+function applyLang(){document.documentElement.lang=LANG;$("langbtn").textContent=LANG==="en"?"JA":"EN";translate(document.body)}
+$("langbtn").onclick=function(){LANG=LANG==="en"?"ja":"en";jset("workout-lang",LANG);applyLang()};
+function renderExtras(){renderGoals();renderTpl();renderRest();renderStreak();renderPing();renderWeek();renderPB();updateAgain();renderCal();renderBal();renderWt()}
+$("calprev").onclick=function(){CM=new Date(CM.getFullYear(),CM.getMonth()-1,1);renderCal();pixelize($("cal"))};
+$("calnext").onclick=function(){CM=new Date(CM.getFullYear(),CM.getMonth()+1,1);renderCal();pixelize($("cal"))};
+$("wadd").onclick=function(){var v=parseFloat($("wi").value);if(isNaN(v)||v<20||v>300)return;var td=day(Date.now());WT=WT.filter(function(x){return day(x.t)!==td});WT.push({t:Date.now(),kg:v});jset("workout-weight",WT);$("wi").value="";render()};
+$("wdel").onclick=function(){if(!WT.length)return;var A=WT.slice().sort(function(a,b){return a.t-b.t});A.pop();WT=A;jset("workout-weight",WT);render()};
+$("tadd").onclick=function(){var n=$("tn").value.trim().slice(0,10),e=$("te").value.split(/[,、\n]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,10);if(!n||!e.length)return;TPL.push({n:n,ex:e});saveTpl();$("tn").value="";$("te").value="";TSEL=TPL.length-1;render()};
+$("setbtn").onclick=function(){document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("on",p.id==="ps")});document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("on")});window.scrollTo(0,0)};
+$("bkx").onclick=function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("workout-")===0)o[k]=localStorage.getItem(k)}}catch(e){}$("bkt").value=JSON.stringify(o);$("bkm").textContent="書き出しました。「コピーする」を押して、メモなどに保存してください"};
+$("bkc").onclick=function(){var t=$("bkt");if(!t.value)return;t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  if(ok)$("bkm").textContent="コピーしました";else if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(function(){$("bkm").textContent="コピーしました"},function(){$("bkm").textContent="コピーできませんでした。文字を長押ししてコピーしてください"});else $("bkm").textContent="コピーできませんでした。文字を長押ししてコピーしてください"};
+$("bki").onclick=function(){
+  if(!ARMED){ARMED=true;$("bkm").textContent="今のデータが上書きされます。よければ、もう一度押してください";setTimeout(function(){ARMED=false},6000);return}
+  ARMED=false;
+  try{var o=JSON.parse($("bkt").value),n=0;Object.keys(o).forEach(function(k){if(k.indexOf("workout-")===0&&typeof o[k]==="string"){localStorage.setItem(k,o[k]);n++}});if(!n)throw 0;
+    $("bkm").textContent=n+"件を読み込みました。このページを開き直してください";setTimeout(function(){try{location.reload()}catch(e){}},700)}
+  catch(e){$("bkm").textContent="読み込めませんでした。書き出したデータをそのまま貼り付けてください"}
+};
+var RLAB=["","レア","スーパー","ウルトラ","レジェンド"],RC=["","#4aa3ff","#ffb300","#ff4d94","#a64dff"];
+function pl(p){return p==="全"?"全部位":p}
+function favPart(P,mg){var p=SPECIES[P][0];return p==="全"||p.split("/").indexOf(mg)>=0}
+[["胸",2,"ホムラドリ","ホムラガモ","フェニックン",["#ff6b35","#ffd166","#d00000","m","k","0","1"],["燃えたぜ！魂が熱いぜ！","火が消えかけてるぜ！点火しろ！","朝日と共に燃え上がろうぜ！","ぼぉ…ぼぉ…zzz"],["フェニックン、灰の中から蘇った…！お前のおかげだ","何度でも蘇る。だが、動くのは今だ"],4],
+ ["背中",2,"ヤミネコ","ヤミヒョウ","ヤミクロウ",["#3d2c5a","#8c6bb1","#ffe066","p","0","0","1"],["フフ…闇の力が満ちてゆく…","今日の儀式はまだか…？","朝など…闇の者には眩しい…","…闇に溶けて…zzz"],["ヤミクロウ、覚醒…これが我が真の姿","運命の刻が迫っている…動け"],2],
+ ["脚",2,"カゼウサ","カゼウマ","カゼリュウ",["#7ee0c3","#e0fff6","#00a896","l","n","0","1"],["風みたいに駆け抜けたね！気持ちいい〜！","風が止んじゃうよ？走ろっ！","いい風だよ！朝トレ日和！","そよ…そよ…zzz"],["カゼリュウ、天を駆ける気分だ！ありがとう！","風を待たせちゃいけない。さあ行こう！"],3],
+ ["肩",2,"コオリン","コオリゲ","ヒョウガン",["#a8e6ff","#ffffff","#3a86ff","f","k","0","1"],["…完璧。氷のように冴えわたっていましたね","待ちくたびれて凍りそうです","おはようございます。空気が澄んでいますね","しん…zzz"],["ヒョウガン、絶対零度の集中でした","熱意が冷める前に、始めましょう"],0],
+ ["腕",2,"イワコロ","イワゴン","ガンジン",["#8d8d99","#d3d3de","#4a4e69","h","0","D","0"],["…ふん。…よし。","…動け。","…朝だ。","…ごろ…zzz"],["ガンジン…岩のごとく成し遂げた…よし","…山は動かん。だが、お前は動け"],4],
+ ["腹",2,"マメダヌ","タヌキング","ダイダヌ",["#c08a5b","#ffe6c7","#5b3a1e","r","n","D","0"],["毎度ありっ！ええ筋肉の取引でしたわ！","まだ仕入れてへんな？筋肉は先行投資やで！","おはようさん！朝の稼ぎどきやで！","ぽんぽこ…zzz"],["ダイダヌ、大商いや！これが筋肉長者の道やで！","利子が付く前に動こか。筋肉貯金や！"],5],
+ ["胸/背中",3,"ライジン","ライジュウ","ライオウ",["#ffe14d","#fff7b0","#ff9500","h","n","S","1"],["ガハハ！雷が落ちたような迫力だったぞ！","ゴロゴロ…待ちきれんぞ！","ガハハ！朝から稲妻じゃ！","ゴロ…ゴロ…zzz"],["ライオウ、雷帝の名にふさわしい鍛錬だった！","雷鳴が鳴る前に立て！我が主よ！"],4],
+ ["脚/肩",3,"スイリュウ","スイジャ","スイリュウオウ",["#2ec4b6","#cbf3f0","#ff9f1c","f","0","0","1"],["清らかな汗でしたね。心が澄みます","水は流れるもの…さあ、あなたも","おはようございます。朝露がきれいですよ","ちゃぷ…ちゃぷ…zzz"],["スイリュウオウ…深き海のごとき成長でした","流れを止めてはいけません。動きましょう"],2],
+ ["腕/腹",3,"ゴウカ","ゴウレン","ゴウテイ",["#e63946","#ffb4a2","#ffd166","h","n","0","1"],["燃え尽きたぜ…真っ白にな…最高だ！","ぬるい！ぬるすぎる！！動けええ！","朝だぁぁ！！火をつけろぉ！！","ゴォ…ゴォ…zzz"],["ゴウテイ、紅蓮の頂に立った！！","燃えよ！！今こそ燃えるときだ！！"],4],
+ ["全",4,"タマゴン","ヒカリン","シンリュウ",["#ffffff","#fff3b0","#ffd700","h","0","0","1"],["お見事です、選ばれし者よ…光が満ちました","刻は満ちています…さあ…","新たな一日の始まりです…","…光の中で…zzz"],["シンリュウ…ここに顕現す。汝と歩んだ軌跡に感謝を","伝説も、動かねば始まらぬ。…立ち上がれ"],1],
+ ["全",4,"ツキウサ","ツキヒメ","ツクヨミ",["#dfe7ff","#ffffff","#7b8cde","l","n","0","1"],["今夜の月みたいにきれいなフォームだったよ〜","お月さまが見てるよ〜…ちょっとだけ動こ？","ふぁ…おつきさま、まだいるかな…","つき…うさ…zzz"],["ツクヨミ、満月の夜に感謝します","月は欠けても満ちる。あなたも、また動こう"],5],
+ ["全",4,"ホシネコ","ホシノヌシ","ギンガオウ",["#2b2d6e","#9aa0ff","#ffe066","p","0","D","1"],["ミャー…星々も拍手してるにゃ","銀河の果てで待ってるにゃ…早く…","夜明けの星が消える前に、にゃ","ほし…にゃ…zzz"],["ギンガオウ、宇宙の摂理を理解したにゃ","星は巡る。さあ、今日も巡ろうにゃ"],3]
+].forEach(function(d){SPECIES.push([d[0],d[1],[["★",d[2]],["★",d[3]],["★",d[4]]]]);SPR.push(d[5]);VOICE.push(d[6]);VOICE2.push(d[7]);FAV.push(d[8])});
 function say(P){
   var h=new Date().getHours(),td=dseed(Date.now()),V=VOICE[P],st=pstage(P);
   if(h<6||h>=22)return V[3];
@@ -409,18 +929,18 @@ function renderPets(PS,G){
   var P=curPartner(PS),h,hr=new Date().getHours(),slp=hr<6||hr>=22,av=Math.max(0,G.qdone+(PS.hatched-PS.species)*3-TREAT_USED);
   if(P<0)h="<div style=\"text-align:center\">"+eggSprite(15,96)+"</div><div class=\"best\" style=\"text-align:center\">まだ相棒がいません。トレーニングでたまごを孵そう</div>";
   else{var f=pform(P),st=pstage(P),xp=PXP[P]||0;
-    h="<div class=\""+(slp?"":"bossimg")+"\" onclick=\"poke()\" style=\"text-align:center;cursor:pointer;"+(slp?"opacity:.55":"")+"\">"+sprite(P,st,120)+(slp?"<span style=\"font-size:28px\">💤</span>":"")+"</div><div style=\"text-align:center;font-weight:700\">"+f[1]+"</div>"
+    h="<div class=\"\" onclick=\"poke()\" style=\"text-align:center;cursor:pointer;\">"+roomSvg(P,st,slp)+(slp?"<span style=\"font-size:28px\">💤</span>":"")+"</div><div style=\"text-align:center;font-weight:700\">"+f[1]+"</div>"
      +"<div class=\"best\" style=\"text-align:center;color:var(--tx);font-size:14px\">「"+say(P)+"」</div>"
-     +"<div class=\"best\" style=\"text-align:center\">Lv."+plv(P)+" ・ 得意：<b>"+SPECIES[P][0]+"</b> ・ 好物："+(FAVSEEN[P]?TREATS[FAV[P]][0]+TREATS[FAV[P]][1]:"？")+"</div><div class=\"prog\"><div style=\"width:"+(xp%100)+"%\"></div></div><div class=\"best\">次の進化："+(st===0?"Lv.4":st===1?"Lv.10":"最終進化！")+"　得意部位のセットは育成ポイント2倍</div>"
+     +"<div class=\"best\" style=\"text-align:center\">Lv."+plv(P)+" ・ 得意：<b>"+pl(SPECIES[P][0])+"</b> ・ 好物："+(FAVSEEN[P]?TREATS[FAV[P]][0]+TREATS[FAV[P]][1]:"？")+"</div><div class=\"prog\"><div style=\"width:"+(xp%100)+"%\"></div></div><div class=\"best\">次の進化："+(st===0?"Lv.4":st===1?"Lv.10":"最終進化！")+"　得意部位のセットは育成ポイント2倍</div>"
      +"<div style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px\">"+TREATS.map(function(t,k){return "<button class=\"g\" style=\"margin:0;padding:8px 4px;font-size:14px\" onclick=\"giveTreat("+k+")\""+(av>0?"":" disabled")+">"+t[0]+" "+t[1]+"</button>"}).join("")+"</div>"
-     +"<div class=\"best\">おやつ残り"+av+"個。普通は+60XP、好物は+150XP（いろいろあげて好物を探そう）</div>"}
+     +"<div class=\"best\">おやつ残り"+av+"個。普通は+60XP、好物は+150XP（いろいろあげて好物を探そう）</div>"+"<button class=\"g\" style=\"margin-top:10px\" onclick=\"toggleRoom()\">部屋の飾り</button>"+(ROOMOPEN?"<div class=\"chips\" style=\"flex-wrap:wrap;margin-top:8px\">"+roomCtl()+"</div>":"")}
   $("pet").innerHTML=h;
   var kind=PS.need===10?"ふつうのたまご":PS.need===15?"ちょっといいたまご":"大きなたまご（レアが出やすい）";
   $("egg").innerHTML="<div style=\"display:flex;gap:10px;align-items:center\">"+eggSprite(PS.need,44)+"<div style=\"flex:1\"><div class=\"best\" style=\"margin:0;font-size:15px;color:var(--tx)\">"+kind+"：あと"+(PS.need-PS.pg)+"セットで孵化</div><div class=\"prog\"><div style=\"width:"+(PS.pg/PS.need*100)+"%\"></div></div></div></div><div class=\"best\">孵化するまでに一番多く鍛えた部位のなかまが生まれます</div>";
   $("dcnt").textContent="（"+PS.species+"/"+SPECIES.length+"）";
   $("dex").innerHTML=SPECIES.map(function(sp,i){var own=PS.owned[i];
-    return own?"<div onclick=\"setPartner("+i+")\"><span>"+sprite(i,pstage(i),44)+"</span>"+pform(i)[1]+(P===i?" ⭐":"")+(own>1?" ×"+own:"")+"</div>"
-      :"<div style=\"opacity:.5\"><span><span style=\"filter:brightness(0)\">"+sprite(i,2,44)+"</span></span>"+sp[0]+(sp[1]?"・レア":"")+"</div>"}).join("");
+    return own?"<div onclick=\"setPartner("+i+")\"><span>"+sprite(i,pstage(i),44)+"</span>"+pform(i)[1]+(P===i?" ⭐":"")+(own>1?" ×"+own:"")+(SPECIES[i][1]?"<div style=\"font-size:10px;color:"+RC[SPECIES[i][1]]+"\">"+RLAB[SPECIES[i][1]]+"</div>":"")+"</div>"
+      :"<div style=\"opacity:.5\"><span><span style=\"filter:brightness(0)\">"+sprite(i,2,44)+"</span></span>"+pl(sp[0])+(sp[1]?"・"+RLAB[sp[1]]:"")+"</div>"}).join("");
 }
 function gamify(){
   var wd={},wm={},prs=0;
@@ -436,7 +956,7 @@ function gamify(){
   var keys=Object.keys(wd).map(Number).sort(function(a,b){return a-b}),run=0,best=0,prev=null,ach=0;
   keys.forEach(function(k){if(cntW(k)>=goalv){ach++;run=(prev!==null&&weekStart(k-864e5)===prev)?run+1:1;best=Math.max(best,run);prev=k}else prev=null});
   var full=false;for(k in wm){if(['胸','背中','脚','肩','腕','腹'].every(function(m){return wm[k][m]}))full=true}
-  var PS=petStats(),G=gameStats(),xp=log.length*10+totalDays*20+prs*30+G.qxp,lvl=Math.floor(xp/200)+1;
+  checkGoals();var SI=streakInfo(),PS=petStats(),G=gameStats(),xp=log.length*10+totalDays*20+prs*30+G.qxp+GDONE*100,lvl=Math.floor(xp/200)+1;
   var ti=Math.min(9,Math.floor((lvl-1)/2));$("lv").innerHTML=partnerIcon()+" "+TTL[ti]+" Lv."+lvl+" ・ XP "+(xp%200)+"/200 ・ 🔥"+st+"週";
   $("xpbar").style.width=(xp%200)/2+"%";
   var vol=0,ex={},nex=0,pc={},mini=0,am=false,pm=false,N=log.length;
@@ -448,12 +968,12 @@ function gamify(){
    ["✅","週目標達成",ach>=1],["🥉","5週達成",ach>=5],["🔥","3週連続",best>=3],["☄️","5週連続",best>=5],["🌟","10週連続",best>=10],
    ["🧭","全部位制覇",full],["🎯","5種目",nex>=5],["📚","10種目",nex>=10],
    ["⛰️","総重量1t",vol>=1000],["🚛","総重量10t",vol>=10000],["🏔️","総重量100t",vol>=100000],
-   ["⭐","レベル5",lvl>=5],["🌈","レベル10",lvl>=10],["🛟","最低メニュー",mini>=1],["🪫","最低メニュー5回",mini>=5],
-   ["📜","クエスト10回",G.qdone>=10],["🗡️","クエスト50回",G.qdone>=50],["🎁","クエスト全制覇",G.allDay],["💗","好物発見",Object.keys(FAVSEEN).length>=1],["💞","好物5種",Object.keys(FAVSEEN).length>=5],["🍖","初おやつ",TREAT_USED>=1],["🍗","おやつ10個",TREAT_USED>=10],["🧸","ダブり3回",PS.hatched-PS.species>=3],["🥚","初孵化",PS.hatched>=1],["🐾","5匹ゲット",PS.hatched>=5],["📖","図鑑6種",PS.species>=6],["📗","図鑑12種",PS.species>=12],["🏅","図鑑コンプ",PS.species>=SPECIES.length],["✨","レア入手",PS.rare>=1],["🌿","進化",PS.maxStage>=1],["🌳","最終進化",PS.maxStage>=2],["🌅","朝トレ",am],["🌙","夜トレ",pm],
+   ["⭐","レベル5",lvl>=5],["🌈","レベル10",lvl>=10],
+   ["📜","クエスト10回",G.qdone>=10],["🗡️","クエスト50回",G.qdone>=50],["🎁","クエスト全制覇",G.allDay],["💗","好物発見",Object.keys(FAVSEEN).length>=1],["💞","好物5種",Object.keys(FAVSEEN).length>=5],["🍖","初おやつ",TREAT_USED>=1],["🍗","おやつ10個",TREAT_USED>=10],["🧸","ダブり3回",PS.hatched-PS.species>=3],["🔗","7日連続",SI.best>=7],["⛓️","30日連続",SI.best>=30],["🛌","休養日を決めた",REST.length>=1],["🎄","クリスマス3日",evBest(EVENTS[0])>=3],["🎍","年末年始3日",evBest(EVENTS[1])>=3],["💝","バレンタイン3日",evBest(EVENTS[2])>=3],["🌸","お花見3日",evBest(EVENTS[3])>=3],["🌻","夏祭り3日",evBest(EVENTS[4])>=3],["🎃","ハロウィン3日",evBest(EVENTS[5])>=3],["🚩","目標達成",GDONE>=1],["🏹","目標5回達成",GDONE>=5],["⚖️","体重記録",WT.length>=1],["📈","体重30日",WT.length>=30],["🌟","スーパー入手",PS.tier>=2],["💫","ウルトラ入手",PS.tier>=3],["🔮","レジェンド入手",PS.tier>=4],["🥚","初孵化",PS.hatched>=1],["🐾","5匹ゲット",PS.hatched>=5],["📖","図鑑6種",PS.species>=6],["📗","図鑑12種",PS.species>=12],["📘","図鑑24種",PS.species>=24],["🏅","図鑑コンプ",PS.species>=SPECIES.length],["✨","レア入手",PS.rare>=1],["🌿","進化",PS.maxStage>=1],["🌳","最終進化",PS.maxStage>=2],["🌅","朝トレ",am],["🌙","夜トレ",pm],
    ["🫁","胸マスター",P("胸")],["🦅","背中マスター",P("背中")],["🦵","脚マスター",P("脚")],["🥥","肩マスター",P("肩")],["🦾","腕マスター",P("腕")],["🍫","腹マスター",P("腹")]];
   $("bcnt").textContent="（"+B.filter(function(b){return b[2]}).length+"/"+B.length+"）";
   $("badges").innerHTML=B.map(function(b){return "<div class=\""+(b[2]?"":"lock")+"\"><span>"+b[0]+"</span>"+b[1]+"</div>"}).join("");
-  renderGame(G);renderPets(PS,G);
+  ROOMST={n:N,hatched:PS.hatched,qdone:G.qdone,lvl:lvl,species:PS.species,treat:TREAT_USED};renderGame(G);renderPets(PS,G);
   var seen=null;try{seen=JSON.parse(localStorage.getItem("workout-seen")||"null")}catch(e){}
   var got=B.filter(function(b){return b[2]}).map(function(b){return b[1]}),qd=G.today.filter(function(x){return x.done}).length;
   if(seen&&seen.b){var ms=ATK?[ATK]:[];
@@ -461,15 +981,12 @@ function gamify(){
     got.forEach(function(g){if(seen.b.indexOf(g)<0)ms.push("🎖️ 新バッジ「"+g+"」")});
     var sp=String(seen.q).split(":"),base=+sp[0]===G.tk?+sp[1]:0;
     if(qd>base)ms.push("✅ クエスト達成！");
-    if(PS.hatched>(seen.h||0)){var le=PS.eggs[PS.eggs.length-1],du=PS.eggs.slice(0,-1).indexOf(le)>=0;ms.push("🥚 "+SPECIES[le][2][0][1]+"が生まれた！"+(du?"（ダブり：おやつ+3）":"（新しい仲間！）"))}
+    if(PS.hatched>(seen.h||0)){var le=PS.eggs[PS.eggs.length-1],du=PS.eggs.slice(0,-1).indexOf(le)>=0;ms.push("🥚 "+(SPECIES[le][1]>=2?"【"+RLAB[SPECIES[le][1]]+"】":"")+SPECIES[le][2][0][1]+"が生まれた！"+(du?"（ダブり：おやつ+3）":"（新しい仲間！）"))}
     if(ms.length)toast(ms.join("\n"));}
   ATK="";try{localStorage.setItem("workout-seen",JSON.stringify({l:lvl,b:got,q:G.tk+":"+qd,h:PS.hatched}))}catch(e){}
 }
 $("goal").onchange=function(){goalv=+this.value;try{localStorage.setItem("workout-goal",goalv)}catch(e){}gamify()};
-document.querySelectorAll("#mini button").forEach(function(b){b.onclick=function(){
-  ATK=feed({ex:b.dataset.e,w:0,r:10,mg:b.dataset.m});log.push({ex:b.dataset.e,w:0,r:10,mg:b.dataset.m,mini:true,t:Date.now()});save();render();
-  $("minimsg").textContent="✅ 今日はこれでOK！1日にカウントしました";pixelize($("minimsg"))}});
-function del(i){log.splice(i,1);save();render()}
+function del(i){log.splice(i,1);recalcPR();save();render()}
 function showBest(){
   var n=$("ex").value.trim(),last=null;
   for(var i=log.length-1;i>=0;i--)if(log[i].ex===n){last=log[i];break}
@@ -482,7 +999,7 @@ $("ex").addEventListener("change",showBest);
 var tm=null,left=0;
 function tick(){var m=Math.floor(left/60),s=left%60;$("t").textContent=m+":"+(s<10?"0":"")+s}
 function startTimer(sec){clearInterval(tm);left=sec;tick();tm=setInterval(function(){left--;tick();if(left<=0){clearInterval(tm);$("t").textContent="休憩終了！";try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}}},1000)}
-document.querySelectorAll(".chips button[data-s]").forEach(function(b){b.onclick=function(){startTimer(+b.dataset.s)}});
+document.querySelectorAll(".chips button[data-s]").forEach(function(b){b.onclick=function(){var sec=+b.dataset.s,e=$("ex").value.trim();startTimer(sec);if(e){RESTMAP[e]=sec;jset("workout-rest-sec",RESTMAP);$("restmsg").textContent=e+"の休憩を"+sec+"秒に設定しました"}}});
 document.querySelectorAll("#per button").forEach(function(b){b.onclick=function(){
   days=+b.dataset.d;document.querySelectorAll("#per button").forEach(function(x){x.classList.toggle("on",x===b)});render()}});
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){
@@ -496,9 +1013,10 @@ $("add").onclick=function(){
   var old=0;log.forEach(function(s){if(s.ex===ex)old=Math.max(old,e1rm(s.w,s.r))});
   var isPr=old>0&&e1rm(w,r)>old;ATK=feed({ex:ex,w:w,r:r,mg:$("part").value,pr:isPr});log.push({ex:ex,w:w,r:r,mg:$("part").value,pr:isPr,t:Date.now()});save();render();
   $("best").textContent=e1rm(w,r)>old&&old>0?"🎉 自己ベスト更新！":"記録しました";pixelize($("best"));
-  startTimer(90);
+  startTimer(RESTMAP[ex]||90);
 };
 render();
+applyLang();
 </script>
 </body>
 </html>
