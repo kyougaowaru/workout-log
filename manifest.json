@@ -1,0 +1,14 @@
+{
+  "name": "筋トレログ",
+  "short_name": "筋トレログ",
+  "description": "ドット絵のペットと育てる筋トレ記録アプリ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#efe8d0",
+  "theme_color": "#d9480f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
