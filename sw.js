@@ -1,6 +1,6 @@
 // 筋トレログ: オフライン対応 + 通知用のサービスワーカー
 // ※ アプリを更新したときは、CACHE の数字（v3 → v4 ...）を変えると、確実に新しい版に入れ替わります
-var CACHE = "workout-v3";
+var CACHE = "workout-v4";
 var CORE = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {
