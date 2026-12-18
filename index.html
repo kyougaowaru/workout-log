@@ -221,13 +221,14 @@ nav button{font-size:11px;padding:10px 2px}nav button span{font-size:18px}
     <div class="best" id="abmsg"></div>
     <div class="best">トークンの作り方：GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token → 「gist」だけにチェック。トークンはこの端末のブラウザにだけ保存され、書き出しデータには含まれません。通信できるのは、GitHubなどで公開したページだけです</div>
   </div>
-  <div class="card"><h2>バックアップ</h2>
+  <div class="card"><button class="g" id="mbtog" style="margin:0;text-align:left;width:100%">手動のバックアップ（自動が使えないときの予備）　▸</button><div id="mbbody" style="display:none;margin-top:10px">
     <div class="best" style="margin:0 0 8px">記録・ペット・設定を、まとめて文章にして書き出せます。メモなどに保存しておけば、端末を変えても引き継げます</div>
     <button class="g" id="bkx">データを書き出す</button>
     <textarea id="bkt" rows="4" placeholder="ここに書き出したデータが出ます。引き継ぐときはここに貼り付けます"></textarea>
     <button class="g" id="bkc" style="margin-top:8px">コピーする</button>
     <button id="bki">貼り付けたデータを読み込む（上書き）</button>
     <div class="best" id="bkm"></div>
+    </div>
   </div>
 </div>
 
@@ -1043,7 +1044,7 @@ var PATS=[
  [/トークンの作り方：.*$/,"How to get a token: GitHub > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token > check only 'gist'. The token stays in this browser only and is not included in exports. Works only on pages hosted on GitHub etc."],
  [/自動：ON/,"Auto: ON"],[/自動：OFF/,"Auto: OFF"],[/バックアップしました/,"Backed up"],[/オンラインに戻りました/,"Back online"],[/オフラインです。記録は端末に保存されます/,"You're offline. Your records are saved on this device."],
  [/オフライン対応：準備OK（電波がなくても開けます）/,"Offline mode: ready (opens without a connection)"],[/オフライン対応：準備中です。.*$/,"Offline mode: not ready yet. Reopen the page once while online (and check that sw.js is in the same folder)."],
- [/次のおすすめ：/,"Next up: "],[/（重量アップ！）/," (weight up!)"],
+ [/手動のバックアップ（自動が使えないときの予備）/,"Manual backup (fallback when auto backup isn't available)"],[/次のおすすめ：/,"Next up: "],[/（重量アップ！）/," (weight up!)"],
  [/(\d+)日間バックアップを取っていません。記録が消える前に書き出しておきましょう/,"No backup for $1 days. Export your data before it's lost."],[/まだ一度もバックアップを取っていません。記録が消える前に書き出しておきましょう/,"You haven't backed up yet. Export your data before it's lost."],[/バックアップ画面を開く/,"Open backup"],
  [/回復中（あと(\d+)日）／直近(\d+)セット/,"Recovering ($1 more days) / last $2 sets"],[/いつでも鍛えられます（(\d+)日前にやりました）/,"Ready to train (last trained $1 days ago)"],[/(\d+)日ぶり。そろそろやりたい/,"$1 days since last time. Time to train!"],
  [/左：前　右：後ろ/,"Left: front  Right: back"],[/赤＝回復中／緑＝鍛えられる／黄＝久しぶり／灰＝記録なし。直近の1日のセット数が多いほど、回復に時間がかかる想定です（目安です）/,"Red = recovering / Green = ready / Yellow = long idle / Gray = no data. More sets in the last session means a longer recovery (rough estimate)."],
@@ -1306,6 +1307,7 @@ function renderAb(){$("abon").textContent=AB.on?"自動：ON":"自動：OFF";$("
   $("abmsg").textContent=(AB.msg||"")+(AB.last?"　最後のバックアップ："+new Date(AB.last).toLocaleString():"")}
 function abSchedule(){if(!AB.on||!abTok())return;clearTimeout(ABT);ABT=setTimeout(function(){if(!AB.last||Date.now()-AB.last>10*60e3)abRun()},15000)}
 document.addEventListener("visibilitychange",function(){if(document.hidden&&AB.on&&abTok()&&(!AB.last||Date.now()-AB.last>2*60e3))abRun()});
+$("mbtog").onclick=function(){var b=$("mbbody"),o=b.style.display==="none";b.style.display=o?"block":"none";this.textContent="手動のバックアップ（自動が使えないときの予備）　"+(o?"▾":"▸")};
 $("abcon").onclick=function(){var v=$("abtok").value.trim();if(v){try{localStorage.setItem("workout-abtok",v)}catch(e){}$("abtok").value=""}AB.on=true;abSave();abRun()};
 $("abon").onclick=function(){AB.on=!AB.on;abSave();renderAb();if(AB.on)abSchedule()};
 $("abnow").onclick=function(){abRun()};
