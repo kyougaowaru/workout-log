@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>筋トレログ</title>
-<meta name="claude:search" content="今日のおすすめメニューの自動提案、前回の記録との比較、相棒チャレンジ、季節のひと言、図鑑コンプ特典つき。週ごとの連続記録、進化演出、季節の部屋の模様替え、週間ミッション、GitHub自動バックアップ、オフライン対応つき。通知の種類ごとのオンオフ設定（リマインド・休憩タイマー終了・ごほうび・バックアップ）、音と振動の設定つき。シェア用の画像の作成・保存、お休みチケットで連続記録を守る、リマインド通知、寝姿の別絵つき。図鑑でキャラをタップすると説明が出る（未解放は？？？）。小さなペットが歩き回る部屋。次回の重量・回数の提案、部位の回復マップ、バックアップのお知らせ、ペットの行動つき。記録タブで重量と自重（回数・秒数）を切り替えられる。日本語と英語（English）の表示切り替えつき。筋トレの記録アプリ。種目・重量・回数を記録し、休憩タイマー、種目から自動判定した自己ベスト（推定1RM）の棒グラフと重量の伸びの折れ線グラフ、40種類以上のバッジ集め、たまごから生まれるなかまの図鑑集めと36種類のドット絵の相棒（レア・スーパー・ウルトラ・レジェンド）の育成・進化、好物探し、キャラごとに違う口調のひと言、おやつ、寝顔、日替わりクエストをタブで切り替えて見られる。週の目標日数、レベルとXP、連続週数、バッジ、ゲーム要素つき。全画面がドット絵風（ドット絵フォント、絵文字もドット化）。休養日、今日のおすすめ、週間まとめ、季節イベント、ペットの部屋、前回と同じ入力、目標設定、ウォームアップとプレートの計算、記録の編集、カラーテーマ切り替え、カレンダー、部位バランス、体重記録、メニュー、バックアップつき。シンプルなワークアウトトラッカー。">
+<meta name="claude:search" content="アプリを閉じていても届くスマホのプッシュ通知（GitHub Actions経由）、休憩中の画面スリープ防止つき。今日のおすすめメニューの自動提案、前回の記録との比較、相棒チャレンジ、季節のひと言、図鑑コンプ特典つき。週ごとの連続記録、進化演出、季節の部屋の模様替え、週間ミッション、GitHub自動バックアップ、オフライン対応つき。通知の種類ごとのオンオフ設定（リマインド・休憩タイマー終了・ごほうび・バックアップ）、音と振動の設定つき。シェア用の画像の作成・保存、お休みチケットで連続記録を守る、リマインド通知、寝姿の別絵つき。図鑑でキャラをタップすると説明が出る（未解放は？？？）。小さなペットが歩き回る部屋。次回の重量・回数の提案、部位の回復マップ、バックアップのお知らせ、ペットの行動つき。記録タブで重量と自重（回数・秒数）を切り替えられる。日本語と英語（English）の表示切り替えつき。筋トレの記録アプリ。種目・重量・回数を記録し、休憩タイマー、種目から自動判定した自己ベスト（推定1RM）の棒グラフと重量の伸びの折れ線グラフ、40種類以上のバッジ集め、たまごから生まれるなかまの図鑑集めと36種類のドット絵の相棒（レア・スーパー・ウルトラ・レジェンド）の育成・進化、好物探し、キャラごとに違う口調のひと言、おやつ、寝顔、日替わりクエストをタブで切り替えて見られる。週の目標日数、レベルとXP、連続週数、バッジ、ゲーム要素つき。全画面がドット絵風（ドット絵フォント、絵文字もドット化）。休養日、今日のおすすめ、週間まとめ、季節イベント、ペットの部屋、前回と同じ入力、目標設定、ウォームアップとプレートの計算、記録の編集、カラーテーマ切り替え、カレンダー、部位バランス、体重記録、メニュー、バックアップつき。シンプルなワークアウトトラッカー。">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#d9480f">
@@ -221,6 +221,14 @@ nav button{font-size:11px;padding:10px 2px}nav button span{font-size:18px}
     <button class="g" id="abres" style="margin-top:8px">最新のバックアップから復元</button>
     <div class="best" id="abmsg"></div>
     <div class="best">トークンの作り方：GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token → 「gist」だけにチェック。トークンはこの端末のブラウザにだけ保存され、書き出しデータには含まれません。通信できるのは、GitHubなどで公開したページだけです</div>
+  </div>
+  <div class="card"><h2>スマホの通知（プッシュ）</h2>
+    <div class="best" style="margin:0 0 8px;color:var(--tx)">アプリを閉じていても、設定した時刻に、スマホの通知で「筋トレの時間です」が届きます。</div>
+    <button id="pushon">プッシュ通知を有効にする</button>
+    <button class="g" id="pushoff" style="display:none">プッシュ通知を解除する</button>
+    <div class="best" id="pushmsg"></div>
+    <div class="row" style="align-items:center"><div class="best" id="pushgid" style="margin:0;word-break:break-all"></div><div style="flex:0 0 90px"><button class="g sm" id="pushcp" style="width:100%">コピー</button></div></div>
+    <div class="best">使うには、GitHubのリポジトリ側の設定が必要です（付属の「SETUP_PUSH.md」の手順どおりに進めてください）。リマインドの時刻は、上の「通知の設定」の時刻が使われます。通知は、数分〜十数分ほど遅れることがあります。</div>
   </div>
   <div class="card"><button class="g" id="mbtog" style="margin:0;text-align:left;width:100%">手動のバックアップ（自動が使えないときの予備）　▸</button><div id="mbbody" style="display:none;margin-top:10px">
     <div class="best" style="margin:0 0 8px">記録・ペット・設定を、まとめて文章にして書き出せます。メモなどに保存しておけば、端末を変えても引き継げます</div>
@@ -872,6 +880,10 @@ function pmap(p){return p.split("/").map(function(x){return PM[x]||x}).join("/")
 自重100回|100 BW reps
 プランク1分|1-min hold
 回復マップ|Recovery map
+スマホの通知（プッシュ）|Phone push notifications
+プッシュ通知を有効にする|Enable push notifications
+プッシュ通知を解除する|Disable push notifications
+休憩中は画面を消さない|Keep screen on during rest
 今日のおすすめメニュー|Today's suggested menu
 相棒チャレンジ|Partner challenge
 別の提案にする|Suggest another
@@ -1062,6 +1074,7 @@ var PATS=[
  [/手動のバックアップ（自動が使えないときの予備）/,"Manual backup (fallback when auto backup isn't available)"],[/前回の(\d+)セット目（(.+?)）より 同じ/,"Same as set $1 last time ($2)"],[/前回の(\d+)セット目（(.+?)）より /,"vs set $1 last time ($2): "],[/／ここまでの合計 /," / total so far "],[/（前回の記録なし）/," (no previous record)"],
  [/重量は軽めから/,"start light"],[/　目安 /,"  target "],[/（今日 (\d+)\/(\d+)）/," (today $1/$2)"],[/(\d+)セット/,"$1 sets"],
  [/と一緒に、「(.+?)」を(\d+)セットやろう/," - let's train \"$1\" for $2 sets together"],[/達成で、相棒に\+80XP・トレーナーに\+30XP/,"Reward: +80 XP for your partner, +30 XP for you"],[/相棒が生まれると、毎日のチャレンジが出ます/,"Daily challenges appear once you have a partner"],[/相棒チャレンジ達成！/,"Partner challenge complete!"],
+ [/アプリを閉じていても、設定した時刻に、スマホの通知で「筋トレの時間です」が届きます。/,"Even when the app is closed, your phone gets a 'time to work out' notification at the set time."],[/あなたのGist ID：/,"Your Gist ID: "],[/この端末を登録しました。あとは、リポジトリ側の設定（手順書）を済ませてください/,"This device is registered. Now finish the repository setup (see the guide)."],[/先に、下の「自動バックアップ（GitHub）」でトークンを保存してください/,"First save a token in 'Auto backup (GitHub)' below."],
  [/次のおすすめ：/,"Next up: "],[/（重量アップ！）/," (weight up!)"],
  [/(\d+)日間バックアップを取っていません。記録が消える前に書き出しておきましょう/,"No backup for $1 days. Export your data before it's lost."],[/まだ一度もバックアップを取っていません。記録が消える前に書き出しておきましょう/,"You haven't backed up yet. Export your data before it's lost."],[/バックアップ画面を開く/,"Open backup"],
  [/回復中（あと(\d+)日）／直近(\d+)セット/,"Recovering ($1 more days) / last $2 sets"],[/いつでも鍛えられます（(\d+)日前にやりました）/,"Ready to train (last trained $1 days ago)"],[/(\d+)日ぶり。そろそろやりたい/,"$1 days since last time. Time to train!"],
@@ -1155,7 +1168,7 @@ function renderDexDetail(PS,P){PS=PS||petStats();if(P===undefined)P=curPartner(P
 }
 var LVL=1,COVW=jget("workout-covw",[]),REM=jget("workout-rem",{on:false,t:"19:00",last:""}),SHBLOB=null,DLAPI=null;
 var NOTI=jget("workout-noti",{}),BEEPCTX=null;
-["sys","timer","cele","backup","sound","vibe"].forEach(function(k){if(NOTI[k]===undefined)NOTI[k]=true});
+["sys","timer","cele","backup","sound","vibe","wake"].forEach(function(k){if(NOTI[k]===undefined)NOTI[k]=true});
 function notiSave(){jset("workout-noti",NOTI)}
 function remSave(){jset("workout-rem",REM)}
 function permState(){return typeof Notification==="undefined"?"none":Notification.permission}
@@ -1174,15 +1187,15 @@ async function sysNotify(title,body,tag){
 function notify(type,title,body,test){
   if(!(test||(type==="remind"?REM.on:NOTI[type])))return;
   toast("⏰ "+(type==="timer"?title+" ":"")+body);beep();vib();
-  if(test||document.hidden||!document.hasFocus())sysNotify(title,body,type)}
-function timerDone(){$("t").textContent="休憩終了！";var ex=$("ex").value.trim();notify("timer","休憩終了！",ex?ex+"の次のセットを始めましょう":"次のセットを始めましょう")}
+  if((test||document.hidden||!document.hasFocus())&&!(type==="remind"&&PUSH.on&&!test))sysNotify(title,body,type)}
+function timerDone(){wlOff();$("t").textContent="休憩終了！";var ex=$("ex").value.trim();notify("timer","休憩終了！",ex?ex+"の次のセットを始めましょう":"次のセットを始めましょう")}
 function remFire(test){var P=curPartner(),t=P>=0?pform(P)[1]+"「"+(test?"筋トレの時間だよ！":say(P))+"」":"筋トレの時間だよ！";notify("remind","筋トレしよう！",t,test)}
 function remCheck(){if(!REM.on)return;var n=new Date(),td=day(n.getTime());if(REM.last===td)return;
   var pp=REM.t.split(":"),mm=(+pp[0])*60+(+pp[1]);if(n.getHours()*60+n.getMinutes()<mm)return;
   if(REST.indexOf(n.getDay())>=0||log.some(function(q){return day(q.t)===td}))return;
   REM.last=td;remSave();remFire(false)}
 function renderNoti(){var box=$("notis");box.textContent="";
-  [["sys","ブラウザ通知（アプリを見ていないときにも表示）",NOTI.sys],["remind","筋トレのリマインド",REM.on],["time"],["timer","休憩タイマーの終了",NOTI.timer],["cele","ごほうびのお知らせ（経験値・レベルアップ・バッジ・孵化など）",NOTI.cele],["backup","バックアップのお知らせ",NOTI.backup],["sound","音",NOTI.sound],["vibe","振動",NOTI.vibe]].forEach(function(r){
+  [["sys","ブラウザ通知（アプリを見ていないときにも表示）",NOTI.sys],["remind","筋トレのリマインド",REM.on],["time"],["timer","休憩タイマーの終了",NOTI.timer],["wake","休憩中は画面を消さない",NOTI.wake],["cele","ごほうびのお知らせ（経験値・レベルアップ・バッジ・孵化など）",NOTI.cele],["backup","バックアップのお知らせ",NOTI.backup],["sound","音",NOTI.sound],["vibe","振動",NOTI.vibe]].forEach(function(r){
     var d=document.createElement("div");d.className="set";
     if(r[0]==="time"){var l=document.createElement("span"),i=document.createElement("input");l.textContent="　リマインドの時刻";l.style.cssText="flex:1;font-size:14px;color:var(--tx)";i.type="time";i.id="remt";i.value=REM.t;i.style.cssText="width:140px;padding:6px;font-size:16px";
       i.onchange=function(){REM.t=this.value||"19:00";REM.last="";remSave()};d.appendChild(l);d.appendChild(i);box.appendChild(d);return}
@@ -1190,7 +1203,7 @@ function renderNoti(){var box=$("notis");box.textContent="";
     b.onclick=function(){if(r[0]==="remind"){REM.on=!REM.on;REM.last="";remSave();if(REM.on)remCheck()}else{NOTI[r[0]]=!NOTI[r[0]];notiSave();if(r[0]==="backup")renderBkw();if(r[0]==="sys"&&NOTI.sys&&permState()==="default")$("remperm").click()}renderNoti()};
     d.appendChild(a);d.appendChild(b);box.appendChild(d)});
   remStatus()}
-function remInit(){renderNoti();renderAb();renderOff();remCheck();setInterval(remCheck,30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)remCheck()});
+function remInit(){renderNoti();renderAb();renderOff();renderPush();remCheck();setInterval(remCheck,30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)remCheck()});
   try{if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("controllerchange",renderOff);navigator.serviceWorker.register("sw.js").then(function(){setTimeout(renderOff,1200)}).catch(function(){})}}catch(e){}}
 $("remperm").onclick=function(){try{Notification.requestPermission().then(remStatus,remStatus)}catch(e){remStatus()}};
 $("remtest").onclick=function(){remFire(true)};
@@ -1322,7 +1335,7 @@ async function abRestore(){
   abSave();renderAb()}
 function renderAb(){$("abon").textContent=AB.on?"自動：ON":"自動：OFF";$("abon").className=AB.on?"":"g";
   $("abmsg").textContent=(AB.msg||"")+(AB.last?"　最後のバックアップ："+new Date(AB.last).toLocaleString():"")}
-function abSchedule(){if(!AB.on||!abTok())return;clearTimeout(ABT);ABT=setTimeout(function(){if(!AB.last||Date.now()-AB.last>10*60e3)abRun()},15000)}
+function abSchedule(){if(!AB.on||!abTok())return;clearTimeout(ABT);ABT=setTimeout(function(){if(!AB.last||Date.now()-AB.last>10*60e3||PUSH.on)abRun()},15000)}
 document.addEventListener("visibilitychange",function(){if(document.hidden&&AB.on&&abTok()&&(!AB.last||Date.now()-AB.last>2*60e3))abRun()});
 $("mbtog").onclick=function(){var b=$("mbbody"),o=b.style.display==="none";b.style.display=o?"block":"none";this.textContent="手動のバックアップ（自動が使えないときの予備）　"+(o?"▾":"▸")};
 $("abcon").onclick=function(){var v=$("abtok").value.trim();if(v){try{localStorage.setItem("workout-abtok",v)}catch(e){}$("abtok").value=""}AB.on=true;abSave();abRun()};
@@ -1374,6 +1387,36 @@ function renderMenu(){var b=$("menucard"),M=todayMenu(),td=day(Date.now()),isRes
     bt.className="sm g";bt.textContent="入力";bt.onclick=function(){useMenuEx(i)};d.appendChild(a);d.appendChild(bt);b.appendChild(d)});
   var alt=document.createElement("button");alt.className="g";alt.style.marginTop="10px";alt.textContent="別の提案にする";
   alt.onclick=function(){MENU.alt=(MENU.alt||0)+1;MENU.data=buildMenu(MENU.alt);jset("workout-menu",MENU);renderMenu();pixelize($("menucard"))};b.appendChild(alt)}
+/* ---- phone push notifications (Web Push via GitHub Actions) ---- */
+var VAPID_PUB="BO8Nf6SVRfLrzTf4fzLZ3WAIvZqoZj7iEQfE_MjIACYQpMO45AmoQ1BAn8sZRnyK_vlpoaQy6PhqBNIYbyIAFt8",PUSH=jget("workout-push",{on:false});
+function u8(b){var p="=".repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,"+").replace(/_/g,"/")),o=new Uint8Array(r.length),i;for(i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+async function ghFiles(files){var h=abHead();h["Content-Type"]="application/json";
+  var r=await fetch("https://api.github.com/gists"+(AB.id?"/"+AB.id:""),{method:AB.id?"PATCH":"POST",headers:h,body:JSON.stringify(AB.id?{files:files}:{description:"筋トレログ バックアップ",public:false,files:files})});
+  if(!r.ok)throw new Error(r.status===401?"トークンが正しくありません":r.status===403?"トークンに gist の権限がありません":"GitHubに保存できませんでした（"+r.status+"）");
+  var j=await r.json();AB.id=j.id;abSave();return j}
+async function pushEnable(){var m=$("pushmsg");
+  try{
+    if(!("serviceWorker" in navigator)||!("PushManager" in window)||typeof Notification==="undefined"){m.textContent="この環境ではプッシュ通知が使えません。GitHubで公開したページを、ホーム画面に追加して開いてください（iPhoneはiOS 16.4以降）";return}
+    if(!abTok()){m.textContent="先に、下の「自動バックアップ（GitHub）」でトークンを保存してください";return}
+    m.textContent="準備しています…";
+    var perm=await Notification.requestPermission();if(perm!=="granted"){m.textContent="通知が許可されていません。ブラウザの設定で許可してください";return}
+    var reg=await Promise.race([navigator.serviceWorker.ready,new Promise(function(_,rj){setTimeout(function(){rj(new Error("sw.js がまだ有効になっていません。一度ページを開き直してください"))},6000)})]);
+    var sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)}));
+    await abRun();
+    await ghFiles({"push-subscription.json":{content:JSON.stringify({sub:sub.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,savedAt:Date.now()})}});
+    PUSH.on=true;jset("workout-push",PUSH);m.textContent="この端末を登録しました。あとは、リポジトリ側の設定（手順書）を済ませてください";
+  }catch(e){m.textContent=abErr(e)}
+  renderPush()}
+async function pushDisable(){var m=$("pushmsg");
+  try{if("serviceWorker" in navigator){var reg=await navigator.serviceWorker.getRegistration();var sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}
+    if(AB.id&&abTok())await ghFiles({"push-subscription.json":null});
+    m.textContent="解除しました"}catch(e){m.textContent=abErr(e)}
+  PUSH.on=false;jset("workout-push",PUSH);renderPush()}
+function renderPush(){$("pushon").style.display=PUSH.on?"none":"block";$("pushoff").style.display=PUSH.on?"block":"none";
+  $("pushgid").textContent=AB.id?"あなたのGist ID："+AB.id:"Gist ID：（自動バックアップを一度実行すると表示されます）";
+  if(PUSH.on&&!$("pushmsg").textContent)$("pushmsg").textContent="登録済みです"}
+$("pushon").onclick=function(){pushEnable()};$("pushoff").onclick=function(){pushDisable()};
+$("pushcp").onclick=function(){if(!AB.id)return;try{navigator.clipboard.writeText(AB.id).then(function(){$("pushmsg").textContent="Gist IDをコピーしました"},function(){$("pushmsg").textContent="コピーできませんでした。IDを長押ししてコピーしてください"})}catch(e){$("pushmsg").textContent="コピーできませんでした。IDを長押ししてコピーしてください"}};
 function renderExtras(){renderWm();renderMenu();renderPch();updateAgain();updateSug();renderBkw();renderRmap();renderGoals();renderTpl();renderRest();renderStreak();renderPing();renderWeek();renderPB();updateAgain();renderCal();renderBal();renderWt()}
 $("calprev").onclick=function(){CM=new Date(CM.getFullYear(),CM.getMonth()-1,1);renderCal();pixelize($("cal"))};
 $("calnext").onclick=function(){CM=new Date(CM.getFullYear(),CM.getMonth()+1,1);renderCal();pixelize($("cal"))};
@@ -1512,8 +1555,11 @@ var tm=null,left=0;
 function tick(){var m=Math.floor(left/60),s=left%60;$("t").textContent=m+":"+(s<10?"0":"")+s}
 var TEND=0,TFIRED=true,TTO=null;
 function timerTick(){left=Math.max(0,Math.ceil((TEND-Date.now())/1000));tick();if(left<=0&&!TFIRED){TFIRED=true;clearInterval(tm);clearTimeout(TTO);timerDone()}}
-function startTimer(sec){clearInterval(tm);clearTimeout(TTO);unlockAudio();TEND=Date.now()+sec*1000;TFIRED=false;left=sec;tick();tm=setInterval(timerTick,500);TTO=setTimeout(timerTick,sec*1000+80)}
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&!TFIRED)timerTick()});
+var WL=null;
+async function wlOn(){if(!NOTI.wake||!navigator.wakeLock)return;try{if(!WL)WL=await navigator.wakeLock.request("screen")}catch(e){WL=null}}
+function wlOff(){try{if(WL)WL.release()}catch(e){}WL=null}
+function startTimer(sec){clearInterval(tm);clearTimeout(TTO);unlockAudio();wlOn();TEND=Date.now()+sec*1000;TFIRED=false;left=sec;tick();tm=setInterval(timerTick,500);TTO=setTimeout(timerTick,sec*1000+80)}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!TFIRED){wlOn();timerTick()}});
 document.querySelectorAll(".chips button[data-s]").forEach(function(b){b.onclick=function(){var sec=+b.dataset.s,e=$("ex").value.trim();startTimer(sec);if(e){RESTMAP[e]=sec;jset("workout-rest-sec",RESTMAP);$("restmsg").textContent=e+"の休憩を"+sec+"秒に設定しました"}}});
 document.querySelectorAll("#per button").forEach(function(b){b.onclick=function(){
   days=+b.dataset.d;document.querySelectorAll("#per button").forEach(function(x){x.classList.toggle("on",x===b)});render()}});

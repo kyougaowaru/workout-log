@@ -1,5 +1,5 @@
 // 筋トレログ: オフライン対応 + 通知用のサービスワーカー
-// ※ アプリを更新したときは、CACHE の数字（v3 → v4 ...）を変えると、確実に新しい版に入れ替わります
+// ※ アプリを更新したときは、CACHE の数字（v4 → v5 ...）を変えると、確実に新しい版に入れ替わります
 var CACHE = "workout-v4";
 var CORE = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
@@ -55,6 +55,21 @@ self.addEventListener("fetch", function (e) {
         return res;
       }).catch(function () { return m; });
       return m || net;
+    })
+  );
+});
+
+// サーバー（GitHub Actions）から届いたプッシュ通知を表示する
+self.addEventListener("push", function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(
+    self.registration.showNotification(d.title || "筋トレしよう！", {
+      body: d.body || "",
+      tag: d.tag || "remind",
+      icon: "icon-192.png",
+      badge: "icon-192.png",
+      data: { url: d.url || "./" },
     })
   );
 });
