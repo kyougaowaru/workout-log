@@ -104,10 +104,11 @@ nav button{font-size:11px;padding:10px 2px}nav button span{font-size:18px}
 @keyframes evopop{0%{transform:scale(.2)}100%{transform:scale(1)}}.evo-pop{animation:evopop .6s steps(6) 1}
 @keyframes spk{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
 .spk{position:absolute;left:50%;top:50%;width:10px;height:10px;background:#ffd93d;animation:spk 1s steps(8) 1 forwards}
+#defrest button{margin:0;padding:8px;font-size:14px}
 </style>
 </head>
 <body>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1>💪 筋トレログ</h1><div style="display:flex;gap:6px;flex:none"><button class="g sm" id="themebtn">🎨</button><button class="g sm" id="setbtn">⚙️</button><button class="g sm" id="langbtn">EN</button></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1>💪 筋トレログ</h1><div style="display:flex;gap:6px;flex:none"><button class="g sm" id="themebtn">🎨</button><button class="g sm" id="helpbtn">？</button><button class="g sm" id="setbtn">⚙️</button><button class="g sm" id="langbtn">EN</button></div></div>
 <div class="toast" id="toast"></div>
 
 <div class="page on" id="p1">
@@ -201,6 +202,10 @@ nav button{font-size:11px;padding:10px 2px}nav button span{font-size:18px}
   </div>
   <div class="card"><h2>休養日</h2><div class="best" style="margin:0 0 8px">休む曜日を選ぶと、その日に休んでも連続日数が切れません</div>
     <div class="best">クエストを5回達成するとお休みチケット1枚。目標日数に届かなかった週を、1週だけ自動で守ります</div><div class="chips" id="restd" style="flex-wrap:wrap"></div></div>
+  <div class="card"><h2>休憩タイマーの初期値</h2>
+    <div id="defrest" style="display:flex;gap:6px;margin-top:8px"><button class="g" data-s="60">60秒</button><button class="g" data-s="90">90秒</button><button class="g" data-s="120">2分</button><button class="g" data-s="180">3分</button><button class="g" data-s="240">4分</button></div>
+    <div class="best">セットを記録したときに始まる休憩の長さです。種目ごとに変えたときは、そちらが優先されます</div>
+  </div>
   <div class="card"><h2>部屋の模様替え</h2>
     <select id="seasel"><option value="auto">自動（日付で変わる）</option><option value="none">なし</option><option value="xmas">クリスマス</option><option value="ny">お正月</option><option value="val">バレンタイン</option><option value="hanami">お花見</option><option value="summer">夏</option><option value="hal">ハロウィン</option><option value="autumn">秋</option></select>
     <div class="best">季節に合わせて、ペットの部屋が模様替えします。ほかの季節も選んで見られます</div>
@@ -239,6 +244,10 @@ nav button{font-size:11px;padding:10px 2px}nav button span{font-size:18px}
     <div class="best" id="bkm"></div>
     </div>
   </div>
+</div>
+
+<div class="page" id="ph">
+  <div class="card"><h2>使い方</h2><div id="helpbox"></div></div>
 </div>
 
 <div class="page" id="pq">
@@ -511,6 +520,8 @@ function sprite(P,st,px,acc,sl){
     if(face==="k")rect(7,hyr+2,2,st===2?2:1,ac);
     if(face==="0"){put(7,hyr+3,OUT);put(8,hyr+3,OUT)}
     if(st>0&&ear!=="m"&&ear!=="f"){put(7,top+1,ac);put(8,top+1,ac)}
+    var hb=Math.round(hy+hry),cy=st?Math.round(by):Math.round(hy+2);
+    if(typeof XTRA!=="undefined"&&XTRA[P])XTRA[P](put,rect,ell,function(x,y,w,h2,c2){rect(x,y,w,h2,c2);rect(16-x-w,y,w,h2,c2)},st,hyr,top,cy,fy,hb,xl,xr,sl);
   if(acc==="santa"){rect(5,top-1,6,2,"#d62828");rect(4,top+1,8,1,"#ffffff");put(11,top,"#ffffff")}
   if(acc==="ny"){rect(4,top+1,8,1,"#d62828");rect(7,top,2,1,"#ffd166")}
   if(acc==="heart"){put(6,top-2,"#ff4d6d");put(8,top-2,"#ff4d6d");rect(6,top-1,3,1,"#ff4d6d");put(7,top,"#ff4d6d")}
@@ -880,6 +891,9 @@ function pmap(p){return p.split("/").map(function(x){return PM[x]||x}).join("/")
 自重100回|100 BW reps
 プランク1分|1-min hold
 回復マップ|Recovery map
+使い方|How to use
+休憩タイマーの初期値|Default rest time
+4分|4 min
 スマホの通知（プッシュ）|Phone push notifications
 プッシュ通知を有効にする|Enable push notifications
 プッシュ通知を解除する|Disable push notifications
@@ -1243,12 +1257,12 @@ $("shsh").onclick=async function(){try{var f=new File([SHBLOB],"workout-log-week
 function evoFx(P,from,to){
   var o=$("evo");if(!o){o=document.createElement("div");o.id="evo";o.className="modal";o.style.cssText="background:rgba(10,10,30,.9);flex-direction:column;cursor:pointer;z-index:30";document.body.appendChild(o);o.onclick=function(){o.classList.remove("on")}}
   var nm=SPECIES[P][2];
-  o.innerHTML="<div id=\"evob\" class=\"evo-s\">"+sprite(P,from,160)+"</div><div id=\"evot\" style=\"color:#fff;font-size:20px;margin-top:18px;text-align:center;min-height:60px;padding:0 16px\">"+nm[from][1]+"の様子が…！？</div>";
+  o.innerHTML="<div id=\"evob\" class=\"evo-s\">"+sprite(P,from,160)+"</div><div id=\"evot\" style=\"color:#fff;font-size:20px;margin-top:18px;text-align:center;min-height:60px;padding:0 16px;white-space:pre-line\">"+nm[from][1]+"の様子が…！？</div>";
   o.classList.add("on");
   setTimeout(function(){var b=$("evob");if(b)b.className="evo-s evo-flash"},300);
   setTimeout(function(){var b=$("evob"),t=$("evot");if(!b||!o.classList.contains("on"))return;
     var sp="",i;for(i=0;i<12;i++){var ag=i*Math.PI/6;sp+="<span class=\"spk\" style=\"--x:"+Math.round(Math.cos(ag)*130)+"px;--y:"+Math.round(Math.sin(ag)*130)+"px\"></span>"}
-    b.innerHTML=sprite(P,to,200)+sp;b.className="evo-s evo-pop";t.textContent=nm[from][1]+" は "+nm[to][1]+" に進化した！";vib();beep()},2900);
+    b.innerHTML=sprite(P,to,200)+sp;b.className="evo-s evo-pop";t.textContent=nm[from][1]+" は "+nm[to][1]+" に進化した！\n「"+EVOL[from]+(TAIL[P]||"")+"！」";vib();beep()},2900);
   setTimeout(function(){o.classList.remove("on")},6200);
 }
 /* ---- seasons ---- */
@@ -1417,6 +1431,67 @@ function renderPush(){$("pushon").style.display=PUSH.on?"none":"block";$("pushof
   if(PUSH.on&&!$("pushmsg").textContent)$("pushmsg").textContent="登録済みです"}
 $("pushon").onclick=function(){pushEnable()};$("pushoff").onclick=function(){pushDisable()};
 $("pushcp").onclick=function(){if(!AB.id)return;try{navigator.clipboard.writeText(AB.id).then(function(){$("pushmsg").textContent="Gist IDをコピーしました"},function(){$("pushmsg").textContent="コピーできませんでした。IDを長押ししてコピーしてください"})}catch(e){$("pushmsg").textContent="コピーできませんでした。IDを長押ししてコピーしてください"}};
+var DEFREST=jget("workout-defrest",180);
+function renderDefRest(){document.querySelectorAll("#defrest button").forEach(function(b){b.className=(+b.dataset.s===DEFREST?"":"g");b.onclick=function(){DEFREST=+b.dataset.s;jset("workout-defrest",DEFREST);renderDefRest()}})}
+renderDefRest();
+var G1=["最近、力がついてきたよ","もう、ちいさくないよ","走るのが楽しいな","きみと一緒だと、がんばれる"],G2=["ここまで来たね","ほこらしいよ","ずっと一緒だよ","きみのおかげだよ"],EVOL=["からだが熱い…！もっと強くなれる気がする","これが本当の姿…！きみのおかげだよ"];
+/* ---- per-species look (extras drawn on top of the base sprite) ---- */
+var XTRA=[
+ function(p,r,e,s,st,h,t){s(3,h+1,1,1,"#ff9aa2");if(st)r(7,t-2,2,2,"#ffb300")},
+ function(p,r,e,s,st,h,t,cy){if(st===0){r(5,t-1,6,2,"#8b5a2b");r(7,t-1,2,1,"#a9743f")}else{s(1,cy-2,2,4,"#8b5a2b");r(6,cy-1,4,1,"#6f8f5a")}},
+ function(p,r,e,s,st,h,t,cy){e(14,st?cy:h,1.8,4,"#e3b37f");p(7,cy+1,"#6b4423")},
+ function(p,r,e,s,st,h,t,cy,fy,hb){p(8,hb-1,"#ff5d73");r(13,fy-1,3,1,"#4cc9a6");p(15,fy-2,"#4cc9a6");s(5,h-1,1,1,"#ffd166")},
+ function(p,r,e,s,st,h,t,cy,fy,hb,xl,xr){if(st){r(xl,t-2,1,2,"#ffb3c1");r(xr,t-2,1,2,"#ffb3c1")}p(7,hb-1,"#ffffff");p(8,hb-1,"#ffffff")},
+ function(p,r,e,s,st,h,t){r(7,t-1,2,1,"#333344");if(st)r(6,t,4,1,"#333344")},
+ function(p,r,e,s,st,h,t,cy,fy,hb){r(4,hb-1,8,1,"#e63946");if(st)r(10,hb,2,2,"#e63946")},
+ function(p,r,e,s,st,h,t,cy,fy){r(3,t+1,10,1,"#ffffff");r(7,t+1,2,1,"#e63946");s(2,fy,2,1,"#a63d5a");s(5,fy,2,1,"#a63d5a")},
+ function(p,r,e,s,st,h,t,cy,fy,hb){s(5,hb-2,1,1,"#f1c9a5");s(5,hb-1,1,1,"#f1c9a5");if(st)r(2,cy+1,1,3,"#ffd93d")},
+ function(p,r,e,s,st,h,t,cy){e(1.5,st?cy:h+1,2,2.2,"#e5533d");e(14.5,st?cy:h+1,2,2.2,"#e5533d")},
+ function(p,r,e,s,st,h,t,cy,fy){s(3,h+1,2,1,"#ff7a95");p(7,h+2,"#c45d70");p(8,h+2,"#c45d70");p(14,fy-1,"#e5788d");p(15,fy-2,"#e5788d")},
+ function(p,r,e,s,st,h,t,cy,fy){s(1,h-2,1,1,"#2c7fb8");s(0,h+1,1,1,"#2c7fb8");s(1,fy-2,1,1,"#2c7fb8");p(12,t+1,"#9fd3f5");p(12,t+2,"#9fd3f5")},
+ function(p,r,e,s,st,h,t,cy,fy,hb){r(6,t-2,1,2,"#e63946");r(7,t-3,2,3,"#e63946");r(9,t-2,1,2,"#e63946");r(7,hb,2,2,"#e63946");if(st)s(1,cy-2,1,3,"#ffd166")},
+ function(p,r,e,s,st,h,t,cy){s(2,h+2,2,1,"#e8eef5");p(5,cy,"#6b7482");p(9,cy+1,"#6b7482");p(11,cy-1,"#6b7482")},
+ function(p,r,e,s,st,h,t,cy,fy,hb,xl,xr,sl){if(!sl){p(5,h,"#ff4d6d");p(10,h,"#ff4d6d")}p(7,hb-1,"#ffffff");p(8,hb-1,"#ffffff")},
+ function(p,r,e,s,st,h,t,cy){if(st){r(5,cy-1,5,1,"#4f9d2d");r(5,cy+1,5,1,"#4f9d2d")}s(5,t-2,1,2,"#4f9d2d");s(4,t-3,1,1,"#ff8fab")},
+ function(p,r,e,s,st,h,t,cy,fy,hb){s(1,t+1,2,4,"#6b4423");p(8,hb-1,"#ff7a95");p(8,hb,"#ff7a95");r(5,hb,5,1,"#e63946");p(7,hb+1,"#ffd166")},
+ function(p,r,e,s,st,h,t,cy,fy){[[5,cy],[9,cy+1],[6,cy+2],[10,cy-1],[5,h-1]].forEach(function(q){p(q[0],q[1],"#7a4a00")});r(13,fy-1,3,1,"#f4b942");p(15,fy-2,"#7a4a00")},
+ function(p,r,e,s,st,h,t,cy,fy){s(3,h+1,1,1,"#ff9aa2");r(7,fy,2,2,"#8d6e4e")},
+ function(p,r,e,s,st,h,t,cy,fy,hb){s(1,cy,2,2,"#1f6fa5");r(7,hb-1,2,1,"#ff8fab");p(5,cy+1,"#1f6fa5");p(9,cy,"#1f6fa5")},
+ function(p,r,e,s,st,h,t,cy,fy,hb){s(1,h+2,2,1,"#6b4423");r(6,t+1,1,2,"#c4651a");r(9,t+1,1,2,"#c4651a");r(5,hb,5,1,"#e63946");p(7,hb+1,"#ffd166")},
+ function(p,r,e,s,st,h,t,cy,fy,hb,xl,xr,sl){var d="#1a1a22";r(4,h-1,3,3,"#5b4636");r(9,h-1,3,3,"#5b4636");
+   if(sl){r(4,h+(st?1:0),2,1,d);r(10,h+(st?1:0),2,1,d)}else if(st===0){r(4,h-1,2,2,d);r(10,h-1,2,2,d);p(5,h-1,"#ffffff");p(10,h-1,"#ffffff")}else{r(5,h,1,2,d);r(10,h,1,2,d)}s(1,fy-1,1,2,"#f6efe0")},
+ function(p,r,e,s,st,h,t,cy,fy,hb){e(5,cy,1.5,1.3,"#2b2b3a");e(10,cy+1,1.3,1.2,"#2b2b3a");p(7,hb-1,"#ffd166");r(7,hb,2,1,"#e63946");p(7,hb+1,"#ffd166")},
+ function(p,r,e,s,st,h,t,cy){s(2,h+1,2,3,"#ffe3bf");r(7,t,2,2,"#e08f3a");p(7,cy+2,"#5b4636");p(8,cy+2,"#ffffff")},
+ function(p,r,e,s,st,h,t,cy,fy){r(7,t-3,2,3,"#ff9f1c");r(7,t-2,2,1,"#ffd166");p(6,t-1,"#d00000");p(9,t-1,"#d00000");s(1,fy-1,1,2,"#ff9f1c")},
+ function(p,r,e,s,st,h,t,cy,fy,hb,xl,xr,sl){r(7,t+1,2,1,"#ffe066");p(7,t+2,"#ffe066");if(!sl){p(5,h,"#ffe066");p(10,h,"#ffe066")}},
+ function(p,r,e,s,st,h){s(2,h+2,2,1,"#bdf5e6");s(1,h+4,2,1,"#bdf5e6");s(3,h+3,1,1,"#bdf5e6")},
+ function(p,r,e,s,st,h,t){r(5,t-2,1,2,"#bfe9ff");r(7,t-3,2,3,"#e8f7ff");r(10,t-2,1,2,"#bfe9ff");s(3,h+1,1,1,"#ffffff")},
+ function(p,r,e,s,st,h,t,cy){p(6,cy-1,"#4a4e69");p(7,cy,"#4a4e69");p(7,cy+1,"#4a4e69");p(9,h+2,"#4a4e69");p(4,cy+1,"#6a994e");p(11,cy-1,"#6a994e");p(10,t,"#6a994e")},
+ function(p,r,e,s,st,h,t,cy){r(7,t-2,2,1,"#6a994e");p(8,t-3,"#6a994e");e(7.5,cy+0.3,1.5,1.5,"#ffd166");p(7,cy,"#c9a227")},
+ function(p,r,e,s,st,h,t,cy){p(7,cy-1,"#fff6a0");p(8,cy,"#fff6a0");p(7,cy+1,"#fff6a0");p(8,cy+2,"#fff6a0");s(3,h+1,1,1,"#ff9500")},
+ function(p,r,e,s,st,h,t,cy){p(7,t+1,"#ffffff");p(8,t+1,"#cbf3f0");s(2,cy,1,1,"#cbf3f0");s(3,cy+2,1,1,"#cbf3f0")},
+ function(p,r,e,s,st,h,t){s(2,t,1,3,"#ffd166");s(1,t+1,1,2,"#ff9f1c");r(5,h-2,2,1,"#ffd166");r(9,h-2,2,1,"#ffd166")},
+ function(p,r,e,s,st,h,t){r(5,t-1,6,1,"#ffffff");p(6,t-2,"#ffffff");p(9,t-2,"#ffffff");p(7,t+1,"#ffd700")},
+ function(p,r,e,s,st,h,t){r(7,t+1,2,1,"#fff6b0");p(7,t+2,"#fff6b0");p(3,t+1,"#ffd93d");p(12,t+1,"#ffd93d")},
+ function(p,r,e,s,st,h,t,cy,fy){p(5,cy,"#ffe066");p(9,cy-1,"#ffe066");p(7,cy+1,"#ffe066");p(11,cy+1,"#ffe066");p(14,fy-2,"#ffe066")}];
+/* ---- help ---- */
+var HELP=[
+ ["記録のしかた","<b>1.</b> 「記録」タブで、種目を入力します（「○○の日」のボタンや、「今日のおすすめメニュー」の「入力」からも選べます）。<br><b>2.</b> 重量と回数を入れて「セットを記録」を押します。前回の重量と回数は、自動で入ります。<br><b>3.</b> 記録すると、休憩タイマーが始まり、ペットが喜びます。<br><b>4.</b> 自重のトレーニングは、上の「自重」ボタンに切り替えます。回数や秒数で記録できます。<br><b>5.</b> 間違えたら、「ベスト」タブの「直近のセット記録」にある「編集」で直せます。"],
+ ["タブの見かた","<b>記録</b>：入力、休憩タイマー、今週の目標、おすすめメニュー、ウォームアップとプレートの計算。<br><b>ベスト</b>：目標、自己ベスト、重量の伸び、直近の記録。<br><b>カレンダー</b>：トレーニングした日、週間まとめ、回復マップ、部位バランス、体重。<br><b>ペット</b>：相棒、たまご、クエスト、チャレンジ、ミッション。<br><b>図鑑</b>：仲間の一覧と説明。タップで相棒にできます。<br><b>バッジ</b>：集めたバッジ。<br><b>？／⚙️／🎨／EN</b>：使い方／設定／テーマ／言語。"],
+ ["ペットの育て方","・セットを10・15・20回ぶん記録するごとに、たまごが孵ります。孵化するまでに一番多く鍛えた部位の仲間が生まれます。<br>・相棒には、記録のたびに育成ポイントが入ります。得意部位のセットは2倍です。<br>・おやつ（クエスト達成などでもらえます）をあげると、育成ポイントが増えます。好物は+150XPです。<br>・レベル4と10で進化します。進化すると、見た目とセリフが変わります。<br>・図鑑の仲間をタップすると、説明が見られます。持っている仲間は、相棒に変えられます。<br>・部屋は、レベルや図鑑の数で家具が増えます。季節で模様替えもします。"],
+ ["クエスト・ミッション・チャレンジ","<b>今日のクエスト</b>：毎日3つ。達成でXPとお休みチケットの材料になります。<br><b>相棒チャレンジ</b>：毎日、相棒の得意部位を4セット。達成で相棒に+80XPです。<br><b>今週のミッション</b>：毎週3つ。1つで+60XP、3つ全部で+100XPと、レアななかまが1匹もらえます。<br><b>XPとレベル</b>：セット、トレーニングした日、自己ベスト、クエストなどで貯まり、200XPごとにレベルが上がります。"],
+ ["連続記録とお休みチケット","・連続記録は<b>週ごと</b>です。その週のトレ日数が、目標の日数に届けば、その週は達成です。<br>・目標の日数は、「記録」タブの「今週の目標」で変えられます。休養日を設定すると、その分だけ目標が下がります。<br>・クエストを5回達成すると、お休みチケットが1枚。目標に届かなかった週を、1週だけ自動で守ります。"],
+ ["通知と休憩タイマー","・休憩タイマーは、記録すると始まります（初期値は3分。⚙️で変えられます）。終わると、音と振動と通知で知らせます。<br>・⚙️「通知の設定」で、通知の種類ごとに、ON／OFFを切り替えられます。<br>・「筋トレのリマインド」は、設定した時刻に、まだ記録がなければお知らせします。<br>・アプリを閉じていても届く「スマホの通知（プッシュ）」は、GitHubのリポジトリ側の設定が必要です（付属の手順書を見てください）。"],
+ ["バックアップと引き継ぎ","・<b>自動バックアップ</b>：⚙️でGitHubのトークンを保存すると、記録をGitHubの非公開メモに、自動で保存します。<br>・<b>復元</b>：新しいスマホでも、同じトークンで「最新のバックアップから復元」を押すと、戻せます。<br>・<b>手動のバックアップ</b>：⚙️の「手動のバックアップ」を開いて、文章として書き出せます。メモなどに保存しておけば、予備になります。<br>・記録は、この端末のブラウザに保存されています。ブラウザのデータを消すと、なくなります。"],
+ ["ホーム画面に追加・オフライン","・ブラウザのメニューから「ホーム画面に追加」（または「アプリをインストール」）をすると、アプリのように使えます。<br>・一度オンラインで開けば、電波がないジムでも開けます（⚙️の「オフライン」で状態が見られます）。"],
+ ["困ったとき","<b>記録が消えた</b>：ブラウザのデータを消した可能性があります。自動か手動のバックアップから復元してください。<br><b>通知が来ない</b>：「筋トレのリマインド」がONか、スマホの通知が許可されているかを確認してください。今日すでに記録がある日と、休養日は、通知が来ません。<br><b>古い画面のまま</b>：アプリを閉じて、開き直してください。<br><b>種目の名前を変えたい</b>：記録の「編集」で、種目名を直せます。重量と自重で、同じ名前を使うと、自己ベストの比べ方が混ざるので、名前を分けてください。"]];
+function renderHelp(){var b=$("helpbox");b.textContent="";
+  HELP.forEach(function(h,i){var w=document.createElement("div"),t=document.createElement("button"),c=document.createElement("div");
+    w.style.marginBottom="8px";t.className="g";t.style.cssText="margin:0;text-align:left;width:100%";c.style.cssText="display:"+(i===0?"block":"none")+";padding:10px 4px;font-size:14px;line-height:1.7";c.innerHTML=h[1];
+    t.textContent=h[0]+"　"+(i===0?"▾":"▸");t.onclick=function(){var o=c.style.display==="none";c.style.display=o?"block":"none";t.textContent=h[0]+"　"+(o?"▾":"▸")};
+    w.appendChild(t);w.appendChild(c);b.appendChild(w)})}
+renderHelp();
+$("helpbtn").onclick=function(){document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("on",p.id==="ph")});document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("on")});window.scrollTo(0,0)};
 function renderExtras(){renderWm();renderMenu();renderPch();updateAgain();updateSug();renderBkw();renderRmap();renderGoals();renderTpl();renderRest();renderStreak();renderPing();renderWeek();renderPB();updateAgain();renderCal();renderBal();renderWt()}
 $("calprev").onclick=function(){CM=new Date(CM.getFullYear(),CM.getMonth()-1,1);renderCal();pixelize($("cal"))};
 $("calnext").onclick=function(){CM=new Date(CM.getFullYear(),CM.getMonth()+1,1);renderCal();pixelize($("cal"))};
@@ -1459,6 +1534,9 @@ function say(P){
   if(!done&&REST.indexOf(new Date().getDay())>=0)return "休むのも筋トレのうちだよ。ゆっくりしてね";
   if(sk&&SEASAY[sk]&&(td+h)%3===0){t=SEASAY[sk][(td+h)%SEASAY[sk].length]+(TAIL[P]||"")+"！";return st===0?"（ちいさな声で）"+t:t}
   if(st===2)t=done?VOICE2[P][0]:VOICE2[P][1];else t=done?V[0]:(h<10?V[2]:V[1]);
+  var tl=TAIL[P]||"";
+  if(st===1&&(td+h)%2===0)t+="　"+G1[(td+h)%G1.length]+tl+"！";
+  if(st===2&&(td+h)%3===0)t+="　"+G2[(td+h)%G2.length]+tl+"！";
   return st===0?"（ちいさな声で）"+t:t;
 }
 function poke(){var P0=curPartner();if(P0>=0){PETACT="happy";setTimeout(function(){renderPets(petStats(),gameStats());pixelize($("pet"))},0)}var P=curPartner();if(P<0)return;toast(pform(P)[1]+"「"+say(P)+"」")}
@@ -1584,7 +1662,7 @@ $("add").onclick=function(){
     log.forEach(function(q){if(q.ex===ex&&day(q.t)===tdk)tv+=vl(q)});prevS.slice(0,todayN+1).forEach(function(q){pv+=vl(q)});
     cmp="　前回の"+(pi+1)+"セット目（"+fmt(pq)+"）より "+(dt||"同じ")+(pv>0?"／ここまでの合計 "+(tv>=pv?"+":"")+Math.round((tv-pv)/pv*100)+"%":"")}
   $("best").textContent=(isPr?"🎉 自己ベスト更新！":"記録しました")+cmp;pixelize($("best"));
-  startTimer(RESTMAP[ex]||90);
+  startTimer(RESTMAP[ex]||DEFREST);
 };
 setMode(MODE,true);
 render();
